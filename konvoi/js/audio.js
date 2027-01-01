@@ -34,13 +34,14 @@ class Mesin {
 }
 
 K.Sound = class {
-  constructor() { this.on = true; this.ok = false; this.loops = {}; this.buf = {}; this.dalam = false; this.said = []; }
+  constructor() { this.on = true; this.ok = false; this.loops = {}; this.buf = {}; this.dalam = false; this.said = []; this.htT = 16; this.ber = {}; for (const f of ['patwal', 'sirene', 'ht']) { this.ber[f] = fetch(`suara/${f}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); this.ber[f].catch(() => {}); } }
   gain(v) { const g = this.c.createGain(); g.gain.value = v; return g; }
   filt(t, f, q = .7, db = 0) { const x = this.c.createBiquadFilter(); x.type = t; x.frequency.value = f; x.Q.value = q; x.gain.value = db; return x; }
   loop() { const s = this.c.createBufferSource(); s.buffer = this.noise; s.loop = true; s.start(0, Math.random() * 1.9); return s; }
   make(d, sr) { const b = this.c.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); return b; }
   putaran(id, r) { return this.loops[id + r] || (this.loops[id + r] = this.make(K.putar(K.MESIN[id] || K.MESIN.avanza, r), 24000)); }
-  sirene(k, nada = 1, tempo = 1) { const n = k + nada + tempo; return this.buf[n] || (this.buf[n] = this.make(K.SIRENE[k](32000, nada, tempo), 32000)); }
+  /* the recorded siren if it has arrived, or else the computed one */
+  sirene(k, nada = 1, tempo = 1) { const q = K.REK[k], r = this.rek; if (q && r && nada === 1 && tempo === 1) { const n = 'rek' + k; if (!this.buf[n]) { const d = r.getChannelData(0), a = Math.round(q[0] * r.sampleRate), b = Math.round(q[1] * r.sampleRate); this.buf[n] = this.make(d.slice(a, b), r.sampleRate); } return this.buf[n]; } const n = k + nada + tempo; return this.buf[n] || (this.buf[n] = this.make(K.SIRENE[k](32000, nada, tempo), 32000)); }
   /* browsers only allow sound after a click or key press */
   start() { if (this.ok) { this.c.resume?.(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { const c = this.c = new A(); this.ok = true; this.now = c.currentTime; const m = this.m = this.gain(this.on ? .7 : 0), k = c.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 5; k.attack.value = .004; k.release.value = .18; m.connect(k); k.connect(c.destination);
       const n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = b * .6 + w * .4; d[i] = b * 1.4; } this.noise = n;
@@ -53,18 +54,21 @@ K.Sound = class {
       const bed = (type, f, q0) => { const g = this.gain(0), w = this.filt(type, f, q0); this.loop().connect(w); w.connect(g); g.connect(this.bus); return [g, w]; }; [this.rg, this.rf] = bed('lowpass', 420); [this.ag] = bed('bandpass', 700, .4); [this.wg] = bed('highpass', 1900); [this.kg] = bed('bandpass', 950, 5); [this.mg] = bed('bandpass', 520, 1.2);
       /* other people's vehicles: the nearest outrider, the nearest scooter, and an ambulance */
       const side = () => { const g = this.gain(0), p = c.createStereoPanner ? c.createStereoPanner() : this.gain(1); g.connect(p); p.connect(this.sf); return { g, p: p.pan }; }; this.ot = side(); this.om = side(); this.oa = side(); this.mo = new Mesin(this, 'moge', this.ot.g); this.ma = new Mesin(this, 'matic', this.om.g);
-      for (const s of Object.keys(K.SIRENE)) this.sirene(s); this.muat(); } catch (e) { console.warn('suara', e); this.ok = false; } }
+      this.siap = this.muat(); } catch (e) { console.warn('suara', e); this.ok = false; } }
   /* the voice arrives in the background; until then the words on screen do the job */
-  async muat() { try { const r = await fetch('suara/patwal.mp3'); if (!r.ok) throw new Error(r.status); this.vo = await this.c.decodeAudioData(await r.arrayBuffer()); } catch (e) { this.vo = null; console.warn('suara patwal tidak bisa dimuat', e); } }
+  async muat() { const isi = async (f, k) => { try { this[k] = await this.c.decodeAudioData(await this.ber[f]); } catch (e) { this[k] = null; console.warn(f + ' tidak bisa dimuat', e); } }; await Promise.all([isi('sirene', 'rek').then(() => { this.sk = undefined; }), isi('patwal', 'vo'), isi('ht', 'obrolan')]); }
   /* an outrider speaks; returns how long it takes */
-  ucap(id) { const v = K.VO[id]; if (!v) return 0; this.diam(); this.said.push(id); if (this.said.length > 40) this.said.shift(); if (!this.ok || !this.vo) return v[1]; const c = this.c, toa = id.startsWith('toa'), s = c.createBufferSource(), g = this.gain(toa ? .95 : 1.25), t = c.currentTime + (toa ? .02 : .13); s.buffer = this.vo; s.connect(g); g.connect(toa ? this.sf : this.vg); s.start(t, v[0] - .01, v[1] + .02); this.vn = { s, g, end: t + v[1] }; this.talk = t + v[1] - .1; return v[1] + .13; }
-  diam() { if (this.vn) { const { s, g, end } = this.vn; this.vn = null; this.talk = 0; if (this.c.currentTime < end) { this.set(g.gain, 0, .015); setTimeout(() => { try { s.stop(); } catch { /* it had just ended */ } }, 90); } } }
+  ucap(id) { const v = K.VO[id]; if (!v) return 0; this.diam(); this.said.push(id); if (this.said.length > 40) this.said.shift(); if (!this.ok || !this.vo) return v[1]; const c = this.c, toa = id.startsWith('toa'), s = c.createBufferSource(), g = this.gain(toa ? .95 : 1.25), t = c.currentTime + (toa ? .02 : .24); s.buffer = this.vo; s.connect(g); g.connect(toa ? this.sf : this.vg); s.start(t, v[0] - .01, v[1] + .02); this.vn = { s, g, end: t + v[1] }; this.talk = t + v[1] - .1; return v[1] + .24; }
+  diam() { this.bisu(); if (this.vn) { const { s, g, end } = this.vn; this.vn = null; this.talk = 0; if (this.c.currentTime < end) { this.set(g.gain, 0, .015); setTimeout(() => { try { s.stop(); } catch { /* it had just ended */ } }, 90); } } }
+  /* other units talking on the same channel, faintly, when nobody is speaking to you */
+  obrol() { if (!this.ok || !this.obrolan) return; this.bisu(); let i; do i = Math.floor(Math.random() * K.HT.length); while (i === this.htI); this.htI = i; const [a, n] = K.HT[i], c = this.c, s = c.createBufferSource(), g = this.gain(.34), t = c.currentTime + .25; this.krek(.4); s.buffer = this.obrolan; s.connect(g); g.connect(this.vg); s.start(t, a, n); this.hn = { s, g, end: t + n }; }
+  bisu() { if (!this.hn) return; const { s, g, end } = this.hn; this.hn = null; if (this.c.currentTime < end) { this.set(g.gain, 0, .03); setTimeout(() => { try { s.stop(); } catch { /* it had just ended */ } }, 160); } }
   /* the "tot tot" of the siren box: two short hard barks. It is not a car horn and never sounds with one. */
   tot() { if (!this.ok) return; const s = this.c.createBufferSource(); s.buffer = this.sirene('tot'); s.connect(this.tg); s.start(); }
   /* switch the siren box to another sound, from its beginning */
   bunyi(k) { if (k === this.sk) return; this.sk = k; const c = this.c; if (this.sn) { const { s, g } = this.sn; this.set(g.gain, 0, .012); setTimeout(() => { s.stop(); g.disconnect(); }, 120); this.sn = null; } if (k) { const s = c.createBufferSource(), g = this.gain(1); s.buffer = this.sirene(k); s.loop = true; s.connect(g); g.connect(this.sg); s.start(); this.sn = { s, g }; } }
   /* the click and hiss when somebody keys the patrol radio */
-  krek() { this.burst('bandpass', 2700, 1900, .05, .8, this.vg); if (this.ok) setTimeout(() => this.burst('bandpass', 2300, 2100, .09, .25, this.vg), 60); }
+  krek(v = 1) { if (this.ok && this.rek) { const s = this.c.createBufferSource(), g = this.gain(.3 * v); s.buffer = this.sirene('klik'); s.connect(g); g.connect(this.vg); s.start(); return; } this.burst('bandpass', 2700, 1900, .05, .8, this.vg); if (this.ok) setTimeout(() => this.burst('bandpass', 2300, 2100, .09, .25, this.vg), 60); }
   mute(v) { this.on = !v; if (this.ok) this.m.gain.setTargetAtTime(v ? 0 : .7, this.c.currentTime, .05); }
   set(p, v, k = .06) { p.setTargetAtTime(v, this.c.currentTime, k); }
   /* one-off burst of filtered noise */
@@ -79,7 +83,7 @@ K.Sound = class {
 
   /* ---------- listening in the garage ---------- */
   coba(id) { this.pv = { id, t: 0, v: 0 }; }
-  cobaSirene(k) { this.ps = { k, t: k === 'totwuk' ? 2.5 : 2.2 }; this.sk = undefined; if (this.ok && k === 'tot') { this.ps = null; this.tot(); } }
+  async cobaSirene(k) { await this.siap; if (k === 'tot') { this.ps = null; this.tot(); } else { this.ps = { k, t: k === 'wiu' ? 5 : 2.4 }; this.sk = undefined; } }
   mobil(id) { if (this.me?.id !== id) { this.me?.stop(); this.me = id ? new Mesin(this, id, this.ef) : null; } return this.me; }
 
   /* ---------- every frame ---------- */
@@ -91,6 +95,7 @@ K.Sound = class {
     /* inside the car the street is duller and the engine closer */
     this.set(this.sf.frequency, this.dalam ? 1900 : 9000, .1); this.set(this.ef.frequency, this.dalam ? 1500 : 9000, .1); this.set(this.bus.gain, talk ? .62 : 1, .07);
     this.mobil(P.car.id).main(v, gas, dead ? 0 : .5, dt, 1, P.brake); this.set(this.rg.gain, P.air ? 0 : clamp(v / 34) * .3); this.set(this.rf.frequency, 260 + v * 16, .1); this.set(this.ag.gain, clamp((v - 9) / 40) ** 1.5 * .22, .1); this.set(this.kg.gain, P.skid && !S.over ? .42 : 0, .04); this.set(this.wg.gain, S.wet ? .11 : 0, .3); this.set(this.mg.gain, .03 + S.pub * .0011, .3);
+    if (!S.over && (this.htT -= dt) < 0 && !talk) { this.htT = 18 + Math.random() * 26; if (S.req?.k !== 'quiet') this.obrol(); } if (talk) this.htT = Math.max(this.htT, 5);
     /* the siren box goes quiet while it says "tot tot" */
     this.bunyi(S.siren && !S.over ? S.siren : null); this.set(this.sg.gain, S.horn > 0 ? 0 : talk ? .24 : .42, S.horn > 0 ? .006 : .05); this.set(this.hg.gain, S.klak > 0 && S.horn <= 0 && !S.over ? .2 : 0, .012);
     const hk = P.car.id === 'bus' ? [311, 370] : P.car.cls > 3 ? [392, 494] : [418, 499]; if (hk[0] !== this.hk) { this.hk = hk[0]; this.hf.forEach((f, i) => f.setValueAtTime(hk[i], t)); }

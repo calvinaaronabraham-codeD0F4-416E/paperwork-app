@@ -44,3 +44,7 @@ window.K.VO = {
   toa8: [103.147, 2.789, "Terima kasih, Bapak, Ibu. Silakan jalan lagi."],
   toa9: [106.055, 2.531, "Mobil kanan, ambil kiri! Ambil kiri!"]
 };
+/* siren box and radio beep, cut from recordings the player supplied: where each one starts and ends in suara/sirene.mp3. All but "tot" and "klik" loop without a seam. */
+window.K.REK = {wuk: [0.11, 3.4814], wiu: [3.6514, 8.5951], yelp: [8.7651, 10.155], tet: [10.325, 12.3154], tot: [12.4254, 12.9704], klik: [13.0204, 13.2954]};
+/* real radio talk from another convoy, for the background: [start, length] in suara/ht.mp3 */
+window.K.HT = [[0.05, 2.503], [2.633, 9.34], [12.053, 4.386], [16.519, 6.887], [23.486, 8.464], [32.03, 2.103], [34.212, 1.966], [36.258, 4.019], [40.357, 1.422], [41.859, 2.99]];

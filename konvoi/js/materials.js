@@ -6,14 +6,14 @@ K.makeMaterials = () => { const T = window.THREE, M = K.mat = {};
   K.U.tNoise.value = K.texNoise();
   const asph = K.texAsphalt(), pave = K.texPave(), grass = K.texGrass();
   K.GU = { tAsph: { value: asph }, tPave: { value: pave }, tGrass: { value: grass }, tRefl: { value: null }, uReflM: { value: new T.Matrix4() }, uReflOn: { value: 0 },
-    uLane: { value: new T.Vector4(3, 3.4, 4, .4) }, uOpt: { value: new T.Vector4(0, 0, 35, 4) }, uJ: { value: new T.Vector4(-1e4, -1e4, -1e4, -1e4) }, uRain: { value: 0 }, uHL: { value: new T.Vector4() } };
+    uLane: { value: new T.Vector4(3, 3.4, 4, .4) }, uOpt: { value: new T.Vector4(0, 0, 35, 4) }, uJ: { value: new T.Vector4(-1e4, -1e4, -1e4, -1e4) }, uRain: { value: 0 }, uSlab: { value: 0 }, uHL: { value: new T.Vector4() } };
 
   /* ---------- ground: uv is (sideways metres, metres along the road), aK says what the surface is ---------- */
   M.ground = K.patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0 }), { key: 'ground', uniforms: K.GU,
     vHead: 'attribute float aK; varying vec2 vDS; varying float vK; varying vec3 vWP; varying vec3 vWN;\n',
     vBody: [['#include <begin_vertex>', '#include <begin_vertex>\n vDS = uv; vK = aK; vWP = (modelMatrix * vec4(position, 1.)).xyz; vWN = normal;']],
     fHead: `varying vec2 vDS; varying float vK; varying vec3 vWP; varying vec3 vWN;
-uniform sampler2D tAsph, tPave, tGrass, tRefl; uniform mat4 uReflM; uniform float uReflOn, uRain; uniform vec4 uLane, uOpt, uJ;
+uniform sampler2D tAsph, tPave, tGrass, tRefl; uniform mat4 uReflM; uniform float uReflOn, uRain, uSlab; uniform vec4 uLane, uOpt, uJ;
 float gRough, gPud, gRefl; vec3 gBump, gGlow;
 float band(float x, float c, float w){ float a = fwidth(x) * .75 + 1e-4; return smoothstep(w * .5 + a, w * .5 - a, abs(x - c)) * min(1., w / (a * 1.3)); }
 float lum(vec3 c){ return dot(c, vec3(.33)); }
@@ -42,9 +42,10 @@ vec3 roadColor(vec2 ds, bool marks){
 `,
     fBody: [['#include <map_fragment>', `
   vec3 gc; gRough = .95; gPud = 0.; gRefl = 0.; gBump = vec3(0.); gGlow = vec3(0.); float gMet = 0.; vec2 ds = vDS; float dist = length(vViewPosition), near = smoothstep(60., 8., dist); int k = int(vK + .5);
-  if (k == 0 || k == 8) { gc = roadColor(ds, k == 0); gRefl = 1.; if (near > 0.) gBump = bumpOf(tAsph, ds / 6.1, .55) * near; }
+  if (k == 0 || k == 8) { gc = roadColor(ds, k == 0 && uSlab < .5); if (uSlab > .5) { /* cast concrete slabs, stained brown by red soil */ float n1 = texture2D(tNoise, ds / 26.).r, n2 = texture2D(tNoise, ds * vec2(.5, .07)).g, h = h12(vec2(floor(ds.y / 5.), step(0., ds.x))); gc = vec3(.168, .127, .108) * (.62 + .42 * n1 + .22 * n2 + .12 * h) * (.72 + lum(gc) * 2.6); float jn = max(band(fract(ds.y / 5.) * 5., 2.5, .045), band(ds.x, 0., .03)); gc *= 1. - .72 * jn; gRough = .9; } gRefl = 1.; if (near > 0.) gBump = bumpOf(tAsph, ds / 6.1, .55) * near; }
   else if (k == 10) { vec3 sv = vec3(ds.x, ds.y, 0.); float n1 = texture2D(tNoise, ds / 31.).r; gc = texture2D(tAsph, ds / 6.1).rgb * (.6 + .4 * n1); float wh = band(ds.x, 0., .13) * smoothstep(.45, .4, fract(ds.y / 7.)) + band(abs(ds.x), 6.7, .14); gc = mix(gc, vec3(.7), clamp(wh, 0., 1.) * .8); gRefl = 1.; gRough = .88; }
   else if (k == 1) { gc = texture2D(tPave, ds / 3.2).rgb * (.62 + .4 * texture2D(tNoise, ds / 23.).r); float tac = smoothstep(.2, .18, abs(abs(ds.x) - (uLane.x + uLane.y * uLane.z + uLane.w + 1.7))); gc = mix(gc, vec3(.72, .5, .08) * (.7 + .5 * texture2D(tNoise, ds * 1.7).b), tac); gRefl = .35; gRough = .84; if (near > 0.) gBump = bumpOf(tPave, ds / 3.2, .8) * near; }
+  else if (k == 12 || k == 13) { /* brick pavers: square ones on the pavement, long ones laid in a zigzag on the drives */ vec2 g = k == 12 ? ds / vec2(.44, .44) : vec2(ds.x + ds.y, ds.x - ds.y) / vec2(.5, .17); g.x += k == 12 ? 0. : .5 * mod(floor(g.y), 2.); vec2 id = floor(g), f = fract(g), fw = fwidth(g) + 1e-4; float fd = smoothstep(.9, .3, max(fw.x, fw.y)), h = h12(id), n1 = texture2D(tNoise, ds / 17.).r, n3 = texture2D(tNoise, ds / 2.1).b; vec2 e = smoothstep(vec2(.03) - fw, vec2(.05) + fw, f) * smoothstep(vec2(.03) - fw, vec2(.05) + fw, 1. - f); vec3 c0 = k == 12 ? vec3(.4, .318, .25) : vec3(.33, .262, .212); gc = c0 * (.66 + .5 * mix(.5, h, fd) + .28 * n1) * (.84 + .3 * n3) * mix(.88, mix(.42, 1., e.x * e.y), fd); gRefl = .35; gRough = .9; }
   else if (k == 3) { float a = step(.5, fract(ds.y / 2.)); gc = mix(vec3(.03), vec3(.78), a) * (.66 + .5 * texture2D(tNoise, ds * vec2(1., .23)).b); gRough = .7; }
   else if (k == 4) { float n1 = texture2D(tNoise, ds / 19.).r, n2 = texture2D(tNoise, ds * vec2(.4, .06)).g; gc = vec3(.36, .35, .33) * (.56 + .4 * n1 + .28 * n2); gc *= 1. - .25 * band(fract(ds.y / 6.), .5, .006); gRefl = .25; gRough = .88; }
   else if (k == 6) { vec2 q = ds / 11. + uTime * vec2(.012, .02); gc = vec3(.055, .062, .045); gRough = .07; gBump = vec3(texture2D(tNoise, q).r - .5, 0., texture2D(tNoise, q * 1.3 + .4).g - .5) * .12 + vec3(texture2D(tNoise, q * 5. - uTime * .03).b - .5, 0., texture2D(tNoise, q * 4.3 + uTime * .02).b - .5) * .05; }
@@ -55,7 +56,7 @@ vec3 roadColor(vec2 ds, bool marks){
   float pn = texture2D(tNoise, ds / vec2(7., 19.)).r * .65 + texture2D(tNoise, ds / 3.7).g * .35; float flatN = smoothstep(.96, .995, vWN.y);
   gPud = smoothstep(.5, .66, pn) * uWet * gRefl * flatN; gc *= mix(1., .52, uWet * (k == 6 ? 0. : .85)); gRough = mix(gRough, mix(.34, .05, gPud), uWet * max(gRefl, .3) * (k == 6 ? 0. : 1.));
   if (uRain > 0. && gPud > .1 && near > 0.) { vec2 q = vDS * 2.6; vec2 id = floor(q), f = fract(q) - .5; float t0 = fract(uTime * 1.7 + h12(id)), rr = length(f) - t0 * .5; gBump += vec3(f.x, 0., f.y) * sin(rr * 42.) * exp(-abs(rr) * 24.) * (1. - t0) * .9 * gPud * near * uRain; }
-  if (k == 0 || k == 8 || k == 1 || k == 3) gGlow = gc * uLampCol * (pow(lampAt(vDS), 1.35) * 2.9 + .16) * uNight;
+  if (k == 0 || k == 8 || k == 1 || k == 3 || k == 12) gGlow = gc * uLampCol * (pow(lampAt(vDS), 1.35) * 2.9 + .16) * uNight;
   gBump *= 1. - .8 * gPud; diffuseColor.rgb = gc;`],
       ['#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;'], ['#include <metalnessmap_fragment>', 'float metalnessFactor = gMet;'],
       ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gBump, 0.)).xyz);'],

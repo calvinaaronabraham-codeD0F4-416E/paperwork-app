@@ -153,6 +153,7 @@ vec3 strobe(int id, float pat){ if (pat < .5) return vec3(0.); if (pat < 1.5) re
 `,
       fBody: [['#include <map_fragment>', `vec4 tx = texture2D(map, vMapUv), sk = texture2D(tSkin, vMapUv); vec3 mk = texture2D(tMask, vMapUv).rgb; int em = int(vM4.w + .5); float ro = vM4.y, me = vM4.z, cc = vM4.x; vec3 eC = vec3(0.), ink = vC * tx.rgb; /* cloth takes the paint colour but not its lacquer */ cc *= step(ro, .6);
   vec2 hs = vec2(1.); if (vB.w > .5) hs = vec2(.12) + (vXY.x > 0. ? uOn.x : uOn.y) * 2.2; float turn = step(.5, fract(uTime * 1.5)) * (vA.z > 1.5 ? 1. : vXY.x > 0. ? step(.5, -vA.z) : step(.5, vA.z)) * 5.;
+  /* dark paint is all lacquer: no metal glitter to wash it out */ if (em == 0 || em == 10) { if (vM4.z > .4 && vM4.z < .44) { float w = smoothstep(.006, .09, dot(vC, vec3(.3, .5, .2))); me *= mix(mix(.1, .75, uNight), 1., w); ro = mix(.5, ro, w); cc *= mix(mix(.62, 1., uNight), 1., w); } }
   if (em == 10) { float a = sk.a, b = mk.b; ink = pow(sk.rgb / max(a, .004), vec3(2.2)); ro = mix(ro, b < .5 ? mix(.85, .05, b * 2.) : mix(.05, .14, b * 2. - 1.), a); me = mix(me, smoothstep(.5, .95, b), a); cc = 1. - a;
     float i = smoothstep(.45, .7, min(mk.r, mk.g)), h = smoothstep(.25, .48, mk.r) * (1. - smoothstep(.55, .8, mk.r)), d = smoothstep(.6, .95, mk.r), q = smoothstep(.25, .48, mk.g) * (1. - smoothstep(.55, .8, mk.g)), t = smoothstep(.6, .95, mk.g);
     eC = (1. - i) * (vec3(1., .96, .9) * ink * (h * mix(.15, 8., vA.y) + d * mix(.9, 5., vA.y)) * hs.x + vec3(1., .035, .02) * (t * (vA.y * 1.5 + vA.x * 6.5) + q * vA.x * 3.)) + i * vec3(1., .4, .03) * turn; ink = mix(vC * .92, ink, a); }
@@ -161,7 +162,8 @@ vec3 strobe(int id, float pat){ if (pat < .5) return vec3(0.); if (pat < 1.5) re
   #ifdef USE_FOG
    sky = fogColor + uLampCol * uNight * .045;
   #endif
-   eC = mix(eC, kabin(vLoc, normalize(vRay), sky) * (em == 9 && vLoc.z > 0. ? .78 : .5), clear); ink = mix(ink, vec3(.004), clear); ro = mix(ro, .04, clear); me = mix(me, 0., clear); cc = mix(cc, .75, clear); }
+   /* dark window film: a hint of the cabin, and the sky lying on the glass from ink at the foot to navy at the top */ vec3 vw = normalize((vec4(vViewPosition, 0.) * viewMatrix).xyz), rw = reflect(-vw, normalize(vWN2)); float lu = dot(sky, vec3(.33)); vec3 film = mix(vec3(.003, .0035, .0045), vec3(.026, .04, .078), smoothstep(-.2, .95, rw.y)) * lu * .42;
+   eC = mix(eC, kabin(vLoc, normalize(vRay), sky) * (em == 9 && vLoc.z > 0. ? .12 : .035) + film, clear); ink = mix(ink, vec3(.0025, .003, .004), clear); ro = mix(ro, .04, clear); me = mix(me, 0., clear); cc = mix(cc, mix(.5, .9, uNight), clear); }
   diffuseColor.rgb = ink * mix(.55, 1., smoothstep(.05, .55, vXY.y)); vec3 tl = tx.rgb * tx.rgb;
   if (em == 1) eC = vec3(1., .95, .86) * tl * mix(.2, 7.5, vA.y); else if (em == 2) eC = vec3(1., .03, .015) * tl * (vA.y * 1.1 + vA.x * 6.5); else if (em == 3 || em == 4) eC = vec3(1., .42, .03) * turn; else if (em == 5) eC = strobe(0, vB.y); else if (em == 6) eC = strobe(1, vB.y); else if (em == 7) eC = strobe(0, vB.y); else if (em == 8) eC = diffuseColor.rgb * mix(.3, 1.6, uNight);`],
         ['#include <roughnessmap_fragment>', 'float roughnessFactor = ro;'], ['#include <metalnessmap_fragment>', 'float metalnessFactor = me;'], ['#include <lights_physical_fragment>', T.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;', 'material.clearcoat = clearcoat * cc;')],

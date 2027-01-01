@@ -1,4 +1,5 @@
 # Asal suara
 
-- `patwal.mp3`: suara patwal. Dibuat komputer dengan Supertonic 3 (model suara terbuka, lisensi OpenRAIL), lalu diberi efek radio dan toa. Bukan rekaman orang sungguhan. Teks tiap kalimat ada di `../js/suara.js`.
-- Suara mesin, tot tot, wuk wuk, ninu dan klakson tidak memakai rekaman. Semuanya dihitung langsung di browser oleh `../js/mesin.js` dan `../js/audio.js`.
+- `sirene.mp3` (tot tot, wuk wuk, wiu wiu, yelp, tetetet, bunyi HT) dan `ht.mp3` (obrolan radio): dipotong dan disambung dari rekaman yang dikirim pemilik game ini. Pembuat rekaman, menurut nama berkasnya: pwlpl, engyclick, alexis_gaming_cam dan iqbalfirdaushasan. Untuk "tot", nada sirene lain yang ikut terekam dibuang.
+- `patwal.mp3`: suara patwal yang bicara kepada pemain. Dibuat komputer dengan Supertonic 3 (model suara terbuka, lisensi OpenRAIL), lalu diberi efek radio dan toa. Bukan rekaman orang sungguhan.
+- Ninu, klakson dan suara mesin tidak memakai rekaman. Semuanya dihitung langsung di browser oleh `../js/mesin.js` dan `../js/audio.js`.

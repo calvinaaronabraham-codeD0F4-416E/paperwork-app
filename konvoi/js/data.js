@@ -70,7 +70,7 @@ K.PEOPLE = [
 
 /* a, b: metres along the route. time: seconds allowed. jam: how thick the traffic is. */
 K.LEVELS = [
-  { n: 'Antar Pak Lurah', r: 'kota', a: 60, b: 1480, t: 'pagi', time: 165, jam: .55, pay: 3, slots: 2, from: 'Medan Merdeka', to: 'Thamrin' },
+  { n: 'Jemput Pak Lurah', r: 'elit', a: 60, b: 1390, t: 'sore', time: 165, jam: .6, pay: 3, slots: 2, from: 'Rumah Bukit Kencana', to: 'Gerbang depan' },
   { n: 'Rapat pagi di Sudirman', r: 'kota', a: 900, b: 2860, t: 'siang', time: 175, jam: .85, pay: 4, slots: 2, ev: [[.45, 'ambulans']], from: 'Thamrin', to: 'Sudirman' },
   { n: 'Kejar pesawat', r: 'tol', a: 900, b: 4100, t: 'siang', time: 168, jam: .8, pay: 5, slots: 3, ev: [[.6, 'ambulans']], from: 'Tol Dalam Kota', to: 'Tol Sedyatmo' },
   { n: 'Akhir pekan ke Puncak', r: 'puncak', a: 60, b: 2050, t: 'pagi', time: 215, jam: .6, pay: 6, slots: 3, from: 'Cisarua', to: 'Kebun teh' },
@@ -91,6 +91,6 @@ K.RACIKAN = [['Pejabat', { a: '#1a50ff', b: '#eef2ff', p: 1, sp: 3, at: ['kisi',
 /* which side is lit at a given time: [left, right] */
 K.kedip = (s, time, soft) => { const k = Math.floor((time * K.LAJU[s.sp - 1] * (soft ? .3 : 1) % 1) * 16); return [s.pa >> k & 1, s.pb >> k & 1, k]; };
 /* the three sounds an Indonesian siren box loops; the single "tot tot" has its own button */
-K.SIREN = { totwuk: { name: 'Tot wuk', range: 105, rate: 1, pub: .3, noise: 1 }, wuk: { name: 'Wuk wuk', range: 78, rate: 1.9, pub: .42, noise: 1.3 }, ninu: { name: 'Ninu', range: 88, rate: 1.25, pub: .24, noise: .7 } };
+K.SIREN = { wuk: { name: 'Wuk wuk', range: 98, rate: 1.35, pub: .32, noise: 1.05 }, wiu: { name: 'Wiu wiu', range: 112, rate: 1, pub: .36, noise: 1.1 }, yelp: { name: 'Yelp', range: 82, rate: 1.8, pub: .42, noise: 1.3 }, tet: { name: 'Tetetet', range: 62, rate: 2.6, pub: .62, noise: 1.7 }, ninu: { name: 'Ninu', range: 88, rate: 1.25, pub: .24, noise: .7 } };
 K.RANKS = [[0, 'Sopir magang'], [3, 'Sopir honorer'], [7, 'Sopir dinas'], [12, 'Sopir senior'], [18, 'Komandan konvoi'], [25, 'Legenda jalanan']];
 }
