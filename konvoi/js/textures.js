@@ -81,7 +81,7 @@ K.texSigns = () => { const S = sheet(2048, 2560), c = S.cell, r = K.rng(4);
 K.texFleet = () => { const S = sheet(1024), c = S.cell, r = K.rng(99);
   c('w', 16, 16, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); });
   const plate = (n, t, bg, fg) => c(n, 190, 62, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = 3; x.strokeRect(4, 4, w - 8, h - 8); text(x, t, w / 2, h * .42, 40, fg, { max: w * .9 }); text(x, '05·29', w / 2, h * .82, 13, fg); });
-  ['B 1847 KJT', 'B 2390 SUV', 'F 1126 PCK', 'D 1785 AE', 'B 6071 TNA', 'B 1945 RI'].forEach((t, i) => plate('p' + i, t, '#f4f4f0', '#111')); plate('pk', 'B 7120 UM', '#f0c400', '#111'); plate('pd', 'RI 77', '#b3141b', '#fff'); plate('pv', 'RI 7', '#111', '#fff'); plate('pi', 'RI 1', '#b3141b', '#fff'); plate('pp', '17-07', '#111', '#ffd21f');
+  ['B 1847 KJT', 'B 2390 SUV', 'F 1126 PCK', 'D 1785 AE', 'B 6071 TNA', 'B 1945 RI'].forEach((t, i) => plate('p' + i, t, '#f4f4f0', '#111')); plate('pk', 'B 7120 UM', '#f0c400', '#111'); plate('pd', 'RI 77', '#b3141b', '#fff'); plate('pv', 'RI 7', '#111', '#fff'); plate('pi', 'INDONESIA 1', '#b3141b', '#fff'); plate('pp', '17-07', '#111', '#ffd21f');
   c('patwal', 400, 90, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'PATWAL', w / 2, h / 2, 78, '#12306e', { max: w * .94 }); });
   c('patwalf', 300, 60, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'PENGAWALAN', w / 2, h / 2, 42, '#12306e', { max: w * .94 }); });
   c('ambul', 360, 80, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'AMBULANS', w / 2, h / 2, 66, '#c4161c', { max: w * .94 }); });
@@ -95,5 +95,6 @@ K.texFleet = () => { const S = sheet(1024), c = S.cell, r = K.rng(99);
   c('lampt', 240, 96, (x, w, h) => { x.fillStyle = '#5a5a5a'; x.fillRect(0, 0, w, h); x.fillStyle = '#9a9a9a'; for (let i = 0; i < 24; i++) x.fillRect(i * 10, 4, 7, h - 8); x.fillStyle = '#fff'; x.fillRect(8, 12, w - 16, 12); x.fillRect(8, h - 30, w - 16, 12); x.fillStyle = '#d8d8d8'; x.fillRect(w * .62, 32, w * .3, h - 70); });
   c('grille', 200, 80, (x, w, h) => { x.fillStyle = '#0b0c0e'; x.fillRect(0, 0, w, h); x.fillStyle = '#6f757c'; for (let j = 0; j < 6; j++) x.fillRect(0, j * 14 + 4, w, 4); });
   c('mesh', 100, 60, (x, w, h) => { x.fillStyle = '#08090a'; x.fillRect(0, 0, w, h); x.fillStyle = '#26292d'; for (let j = 0; j < 10; j++) for (let i = 0; i < 17; i++) x.fillRect(i * 6 + (j % 2) * 3, j * 6, 3, 3); });
+  c('pasp', 250, 56, (x, w, h) => { x.fillStyle = '#15171a'; x.fillRect(0, 0, w, h); text(x, 'PASPAMPRES', w / 2, h / 2, 42, '#e9ebee', { max: w * .92 }); });
   const t = fin(S.c, true, false); K.FLEETUV = S.map; return t; };
 }

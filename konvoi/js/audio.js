@@ -65,6 +65,8 @@ K.Sound = class {
   bisu() { if (!this.hn) return; const { s, g, end } = this.hn; this.hn = null; if (this.c.currentTime < end) { this.set(g.gain, 0, .03); setTimeout(() => { try { s.stop(); } catch { /* it had just ended */ } }, 160); } }
   /* the "tot tot" of the siren box: two short hard barks. It is not a car horn and never sounds with one. */
   tot() { if (!this.ok) return; const s = this.c.createBufferSource(); s.buffer = this.sirene('tot'); s.connect(this.tg); s.start(); }
+  /* the same sound from the police car in front, softer with distance and from its own side */
+  totDepan(F, P) { if (!this.ok || this.c.currentTime < (this.talk || 0)) return; const c = this.c, s = c.createBufferSource(), g = this.gain(clamp(.55 / (1 + Math.hypot(F.s - P.s, F.d - P.d) / 34), .1, .45)); s.buffer = this.sirene('tot'); s.connect(g); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp((F.d - P.d) / 9, -.7, .7); g.connect(p); p.connect(this.sf); p.connect(this.rv); } else g.connect(this.sf); s.start(); }
   /* switch the siren box to another sound, from its beginning */
   bunyi(k) { if (k === this.sk) return; this.sk = k; const c = this.c; if (this.sn) { const { s, g } = this.sn; this.set(g.gain, 0, .012); setTimeout(() => { s.stop(); g.disconnect(); }, 120); this.sn = null; } if (k) { const s = c.createBufferSource(), g = this.gain(1); s.buffer = this.sirene(k); s.loop = true; s.connect(g); g.connect(this.sg); s.start(); this.sn = { s, g }; } }
   /* the click and hiss when somebody keys the patrol radio */
@@ -100,7 +102,7 @@ K.Sound = class {
     this.bunyi(S.siren && !S.over ? S.siren : null); this.set(this.sg.gain, S.horn > 0 ? 0 : talk ? .24 : .42, S.horn > 0 ? .006 : .05); this.set(this.hg.gain, S.klak > 0 && S.horn <= 0 && !S.over ? .2 : 0, .012);
     const hk = P.car.id === 'bus' ? [311, 370] : P.car.cls > 3 ? [392, 494] : [418, 499]; if (hk[0] !== this.hk) { this.hk = hk[0]; this.hf.forEach((f, i) => f.setValueAtTime(hk[i], t)); }
     const near = (o, e, s, d, ev, far) => { const ds = s - P.s, dd = d - P.d, r = Math.hypot(ds, dd); this.set(o.g.gain, far / (1 + (r / 7) ** 1.6), .08); if (o.p) this.set(o.p, clamp(dd / (4 + Math.abs(ds) * .6), -.9, .9), .08); return 1 - (ev - P.v) * Math.sign(ds) / 340; };
-    const b = S.B?.reduce((a, q) => !a || Math.abs(q.s - P.s) < Math.abs(a.s - P.s) ? q : a, null); if (b) this.mo.main(b.v, clamp((b.v - (b.v0 || 0)) / dt * .4 + .2), 1, dt, near(this.ot, this.mo, b.s, b.d, b.v, .3)), b.v0 = b.v; else this.set(this.ot.g.gain, 0);
+    const b = S.B?.reduce((a, q) => !a || Math.abs(q.s - P.s) < Math.abs(a.s - P.s) ? q : a, null); if (b) this.mo.main(b.v, clamp((b.v - (b.v0 || 0)) / Math.max(dt, .004) * .4 + .2), 1, dt, near(this.ot, this.mo, b.s, b.d, b.v, .3)), b.v0 = b.v; else this.set(this.ot.g.gain, 0);
     let m = null, mr = 26; for (const q of S.T || []) if (q.two) { const r = Math.abs(q.s - P.s) + Math.abs(q.d - P.d); if (r < mr && Math.abs(q.v) > .5) { mr = r; m = q; } } if (m) this.ma.main(Math.abs(m.v), .5, 1, dt, near(this.om, this.ma, m.s, m.d, m.v * m.dir, .2)); else this.set(this.om.g.gain, 0, .2);
     const a = S.amb; if (a && !S.over) { if (!this.as) { const s = this.as = this.c.createBufferSource(); s.buffer = this.sirene('ninu', .92, .9); s.loop = true; s.connect(this.oa.g); s.start(); } this.set(this.as.playbackRate, near(this.oa, null, a.s, a.d, a.v * (a.dir || 1), .8), .1); } else if (this.as) { this.set(this.oa.g.gain, 0, .1); const s = this.as; this.as = null; setTimeout(() => s.stop(), 500); } } };
 }
