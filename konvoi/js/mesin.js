@@ -1,0 +1,62 @@
+'use strict';
+/* Computes the raw sounds as plain arrays: each car's engine, and the sirens of an Indonesian escort. Nothing here is a recording.
+   The "tot" copies the loudness of every overtone measured on a real police siren horn; the engines follow each car's cylinders, fuel and gearbox. */
+{
+const K = window.K, TAU = 6.283185;
+
+/* ---------- small tools on arrays ---------- */
+const coef = (type, f, q, sr, db = 0) => { const w = TAU * Math.min(f, sr * .48) / sr, c = Math.cos(w), a = Math.sin(w) / (2 * q), A = 10 ** (db / 40); const [b0, b1, b2, a0, a1, a2] = type === 'lp' ? [(1 - c) / 2, 1 - c, (1 - c) / 2, 1 + a, -2 * c, 1 - a] : type === 'hp' ? [(1 + c) / 2, -1 - c, (1 + c) / 2, 1 + a, -2 * c, 1 - a] : type === 'bp' ? [a, 0, -a, 1 + a, -2 * c, 1 - a] : [1 + a * A, -2 * c, 1 - a * A, 1 + a / A, -2 * c, 1 - a / A]; return [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0]; };
+/* filters in place; a loop is run twice so its end flows into its start */
+const filt = (d, loop, ...list) => { for (const [b0, b1, b2, a1, a2] of list) { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const n = d.length, src = loop ? d.slice() : d; for (let p = loop ? 0 : 1; p < 2; p++) for (let i = 0; i < n; i++) { const x = src[i], y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; if (p) d[i] = y; } } return d; };
+const level = (d, rms, peak = .95) => { let s = 0, m = 0; for (const v of d) { s += v * v; m = Math.max(m, Math.abs(v)); } const k = Math.min(rms / Math.sqrt(s / d.length || 1), peak / (m || 1)); for (let i = 0; i < d.length; i++) d[i] *= k; return d; };
+
+/* ---------- engines ----------
+   cyl cylinders, d diesel, idle and red in rpm, gears with their real ratios (0 = CVT), tyre radius, cut the silencer's tone,
+   kn how much it knocks, turbo whistle, hyb a hybrid (the engine comes and goes), ev electric, m the motor's whine per m/s */
+const G6 = { gears: [3.6, 2.09, 1.488, 1, .687, .58], final: 3.91, tyre: .336 }, G9 = { gears: [5.35, 3.24, 2.25, 1.64, 1.21, 1, .86, .72, .6], final: 3.27, tyre: .378 }, G8 = { gears: [5, 3.2, 2.14, 1.72, 1.31, 1, .82, .64], final: 3.15, tyre: .37 }, CVT = { gears: 0 }, HYB = { gears: 0, hyb: 1, m: 136, avas: 1 };
+const P = { cyl: 4, idle: 750, red: 6000, cut: 620, kn: 0, turbo: 0, rough: .06, vol: 1, air: .5, body: 95 };
+K.MESIN = {
+  reborn: { ...P, ...G6, d: 1, idle: 760, red: 4300, cut: 480, kn: 1, turbo: .8, rough: .1, body: 82, vol: 1.1 },
+  zenix: { ...P, ...HYB, idle: 1150, red: 5600, cut: 700, body: 104, vol: .85 }, alphard: { ...P, ...HYB, idle: 1050, red: 5200, cut: 540, body: 88, vol: .7, m: 128 },
+  ix: { ev: 1, m: 116, zimmer: 1 }, gle: { ...P, ...G9, cyl: 6, idle: 650, red: 6100, cut: 560, turbo: .35, rough: .03, body: 78, vol: .95, air: .65 },
+  brio: { ...P, ...CVT, idle: 800, red: 6200, cut: 980, body: 130, air: .7 }, avanza: { ...P, ...CVT, idle: 780, cut: 900, body: 120 }, taxi: { ...P, ...CVT, cut: 900, body: 120 }, xpander: { ...P, gears: [2.84, 1.55, 1, .7], final: 4.07, tyre: .33, cut: 820, body: 112 }, angkot: { ...P, gears: [3.58, 2.1, 1.38, 1, .8], final: 4.3, tyre: .29, idle: 850, cut: 1250, rough: .16, body: 135, vol: 1.2, air: .8 },
+  hilux: { ...P, ...G6, d: 1, red: 4300, cut: 560, kn: 1.15, turbo: .9, rough: .11, body: 80, vol: 1.15 }, fortuner: { ...P, ...G6, d: 1, red: 4300, cut: 470, kn: .95, turbo: .9, rough: .09, body: 76, vol: 1.1 }, patrol: { ...P, ...G6, d: 1, red: 4300, cut: 540, kn: .95, turbo: 1, rough: .09, body: 78, vol: 1.15 }, pajero: { ...P, ...G8, final: 3.9, d: 1, red: 4200, cut: 480, kn: .85, turbo: 1, rough: .08, body: 80, vol: 1.1 }, hiace: { ...P, ...G6, d: 1, red: 4200, cut: 430, kn: 1.1, turbo: .7, rough: .1, body: 70, vol: 1.1 },
+  crv: { ...P, ...HYB, cut: 720, body: 100, vol: .85, avas: 0 }, camry: { ...P, ...HYB, cut: 560, body: 90, vol: .75 }, lm: { ...P, ...HYB, cut: 480, body: 84, vol: .6, m: 128 }, ioniq: { ev: 1, m: 124 }, denza: { ev: 1, m: 110 },
+  rubicon: { ...P, ...G8, final: 4.1, tyre: .41, cyl: 6, idle: 650, red: 6200, cut: 640, rough: .1, body: 74, vol: 1.1, air: .7 }, x5: { ...P, ...G8, cyl: 6, idle: 680, red: 6600, cut: 640, turbo: .4, rough: .03, body: 84, vol: 1, air: .7 }, bmw7: { ...P, ...G8, cyl: 6, idle: 650, red: 6400, cut: 480, turbo: .3, rough: .025, body: 74, vol: .8 }, sclass: { ...P, ...G9, cyl: 6, idle: 620, red: 6100, cut: 440, turbo: .25, rough: .02, body: 70, vol: .75 },
+  lc300: { ...P, ...G8, final: 3.3, tyre: .4, cyl: 6, d: 1, idle: 650, red: 4300, cut: 430, kn: .6, turbo: .8, rough: .06, body: 66, vol: 1.1 }, gclass: { ...P, ...G9, tyre: .41, cyl: 8, idle: 620, red: 6600, cut: 760, turbo: .4, rough: .05, bias: [1.25, .6, 1.05, .7, 1.2, .55, 1.1, .75], body: 62, vol: 1.35, air: .8 }, maung: { ...P, ...G8, final: 4, tyre: .42, d: 1, red: 4200, cut: 520, kn: .9, turbo: 1, rough: .1, body: 68, vol: 1.2 }, bus: { ...P, gears: [6.35, 3.27, 1.77, 1, .81], final: 4.3, tyre: .48, cyl: 6, d: 1, idle: 600, red: 2600, cut: 340, kn: 1.2, turbo: 1.2, rough: .12, body: 52, vol: 1.3 },
+  /* what the traffic sounds like */
+  matic: { ...P, cyl: 1, idle: 1600, red: 8500, cut: 1150, rough: .1, body: 170, air: .9 }, moge: { ...P, cyl: 2, idle: 1000, red: 7500, cut: 760, rough: .07, body: 96, bias: [1.2, .8], air: .6 } };
+K.nadaMesin = p => p.ev ? [] : p.cyl === 1 ? [5200] : [p.idle, ...[.24, .4, .62, .9].map(k => p.idle + (p.red - p.idle) * k)].map(Math.round);
+
+/* one seamless loop of an engine turning at a fixed speed */
+K.putar = (p, rpm, sr = 24000) => { const r = K.rng(rpm | 0), cyc = 120 / rpm, C = Math.max(6, Math.round(1.5 / cyc)), N = Math.round(C * cyc * sr), ex = new Float32Array(N), me = new Float32Array(N), noise = Float32Array.from({ length: N }, () => r() * 2 - 1), n = p.cyl, lo = 1 - (rpm - p.idle) / (p.red - p.idle), bias = p.bias || Array.from({ length: n }, () => 1 + (r() - .5) * p.rough * 2.4);
+  const tau = .0016 + .0042 * Math.min(1, 900 / rpm), len = Math.min(N, Math.round(sr * tau * 7)), kl = Math.round(sr * .011), modes = [[880, .0042, .5], [1620, .003, 1], [2450, .0022, .85], [3500, .0016, .5]];
+  for (let c = 0; c < C; c++) for (let j = 0; j < n; j++) { const t0 = (c + j / n) * cyc * sr * (N / (C * cyc * sr)), a = bias[j] * (1 + (r() - .5) * p.rough * 3), i0 = Math.round(t0);
+    /* the exhaust valve opens: a sharp push that dies away, with rushing gas in it */
+    for (let i = 0; i < len; i++) { const t = i / sr, e = (1 - Math.exp(-t / .0005)) * Math.exp(-t / tau), k = (i0 + i) % N; ex[k] += a * e; me[k] += a * e * noise[k] * p.air * .55; }
+    /* diesel: fuel lights with a knock that rings through the iron, loudest at idle */
+    if (p.d) for (let h = 0; h < 2; h++) { const q = Math.round(h * .0011 * sr), g = p.kn * (h ? 1 : .35) * (.45 + .55 * lo) * (.55 + r() * .9), ph = r() * 6; for (const [f, d, m] of modes) { const w = TAU * f * (1 + (r() - .5) * .05) / sr, D = Math.exp(-1 / (d * sr)); let E = g * m * .62; for (let i = 0; i < kl; i++) { me[(i0 + q + i) % N] += E * Math.sin(w * i + ph); E *= D; } } }
+    /* valves and injectors ticking */
+    const tk = Math.round((c + (j + .42) / n) * cyc * sr), g = (p.d ? .1 : .055) * (.6 + r() * .8); for (let i = 0; i < 60; i++) me[(tk + i) % N] += g * Math.exp(-i / 11) * (r() * 2 - 1); }
+  /* pipe and silencer, then the engine bay */
+  const D = Math.max(20, Math.round(sr / (p.body * 2.05))); let y = new Float32Array(D), lp = 0; for (let pass = 0; pass < 3; pass++) for (let i = 0; i < N; i++) { const q = i % D, v = ex[i] + lp * .46; lp += (y[q] - lp) * .5; y[q] = v; if (pass === 2) me[i] = me[i] * (p.d ? .5 : .6) + 0 * v, ex[i] = v; }
+  const cut = p.cut * (.75 + .9 * (1 - lo)); filt(ex, true, coef('hp', 32, .7, sr), coef('lp', cut, .8, sr), coef('lp', cut * 2.6, .7, sr), coef('pk', p.body, 1.2, sr, 5), coef('pk', p.body * 2.4, 1.6, sr, 3)); filt(me, true, coef('hp', 260, .7, sr), coef('lp', p.d ? 5200 : 3600, .7, sr)); level(ex, .2); let s = 0; for (const v of me) s += v * v; const mk = (p.d ? .085 + .04 * lo : .03 + .02 * (1 - lo)) / Math.sqrt(s / N || 1); for (let i = 0; i < N; i++) ex[i] += me[i] * mk; return level(ex, .2); };
+
+/* ---------- sirens ----------
+   loudness of each overtone of the horn, in dB, measured on a street recording of a police car (342.5 Hz) */
+const TOT = [0, -2, -5.5, -5, -8.5, -9.7, -16, -18, -15.8, -15.4, -17.3, -18.7, -19.9, -22, -23, -23, -22, -21, -20, -22.5, -28, -28], F0 = 342.5;
+/* the roof speaker: no bass, a bark in the middle */
+const toa = (d, sr, loop) => filt(d, loop, coef('hp', 420, .8, sr), coef('pk', 1250, 1.1, sr, 5), coef('pk', 2600, 1.6, sr, 4), coef('lp', 5200, .8, sr));
+const edge = (t, a, b, len) => Math.min(1, Math.max(0, t / a), Math.max(0, (len - t) / b));
+/* adds one "tot" at t0 seconds */
+const tot = (d, sr, t0, len, pitch) => { const i0 = Math.round(t0 * sr), n = Math.round(len * sr), f0 = F0 * pitch, H = TOT.map((q, k) => [10 ** (q / 20), f0 * (k + 1), k * k * .9]).filter(q => q[1] < sr * .45); for (let i = 0; i < n; i++) { const t = i / sr, e = edge(t, .004, .012, len), bend = .0035 * f0 / 340 * (1 - Math.exp(-t / .01)); let v = 0; for (const [a, f, ph] of H) v += a * Math.sin(TAU * f * (t - bend * .12) + ph); d[(i0 + i) % d.length] += v * e * .16; } };
+/* a tone whose pitch follows f(t): the square-ish wave these boxes make */
+const sweep = (d, sr, t0, len, f, amp) => { const i0 = Math.round(t0 * sr), n = Math.round(len * sr); let ph = 0; for (let i = 0; i < n; i++) { const t = i / sr, q = f(t); ph += q / sr; let v = 0; for (let k = 1; k < 12 && k * q < sr * .42; k++) v += Math.sin(TAU * k * ph) * (k % 2 ? 1 : .42) / k; d[(i0 + i) % d.length] += v * amp(t) * .5; } };
+/* "wuk": starts low, whips up, and is bitten off at the top */
+const wuk = (d, sr, t0, T, pitch) => sweep(d, sr, t0, T, t => { const x = t / T; return pitch * (x < .74 ? 590 * (1480 / 590) ** ((x / .74) ** .85) : 1480 * (590 / 1480) ** ((x - .74) / .26)); }, t => { const x = t / T; return x < .07 ? .25 + .75 * x / .07 : x < .72 ? 1 : Math.max(.1, 1 - (x - .72) / .16); });
+/* nada shifts the pitch, tempo the speed; both are 1 for the standard box */
+K.SIRENE = { tot: (sr, nada) => { const d = new Float32Array(Math.round(sr * .5)); tot(d, sr, .005, .165, nada); tot(d, sr, .285, .175, nada); return level(filt(d, false, coef('hp', 220, .7, sr)), .3); },
+  wuk: (sr, nada, tempo) => { const T = .35 / tempo, n = 4, d = new Float32Array(Math.round(sr * T * n)); for (let i = 0; i < n; i++) wuk(d, sr, i * T, T, nada); return level(toa(d, sr, true), .26); },
+  ninu: (sr, nada, tempo) => { const T = .62 / tempo, d = new Float32Array(Math.round(sr * T * 2)); let hi = Math.round(960 * nada * T) / T, lo = Math.round(770 * nada * T) / T; sweep(d, sr, 0, T * 2, t => t < T ? hi : lo, t => { const x = t % T; return Math.min(1, .25 + x / .012, .25 + (T - x) / .012); }); return level(toa(d, sr, true), .26); },
+  totwuk: (sr, nada, tempo) => { const T = .35 / tempo, q = .29 / tempo, n = 5, d = new Float32Array(Math.round(sr * (q * 2 + .08 + T * n + .12))); const a = new Float32Array(d.length); tot(a, sr, 0, q * .6, nada); tot(a, sr, q, q * .62, nada); for (let i = 0; i < n; i++) wuk(d, sr, q * 2 + .08 + i * T, T, nada); level(toa(d, sr, true), .2); level(a, .14); for (let i = 0; i < d.length; i++) d[i] += a[i]; return level(d, .27); } };
+}

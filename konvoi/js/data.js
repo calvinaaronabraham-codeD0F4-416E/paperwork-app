@@ -90,6 +90,7 @@ K.TEMPAT = [['kisi', 'Gril'], ['kaca', 'Kaca depan'], ['atap', 'Atap'], ['bumper
 K.RACIKAN = [['Pejabat', { a: '#1a50ff', b: '#eef2ff', p: 1, sp: 3, at: ['kisi', 'kaca', 'belakang'], hl: 0 }], ['Patwal', { a: '#1a50ff', b: '#1a50ff', p: 0, sp: 3, at: ['kisi', 'atap', 'belakang'], hl: 0 }], ['Merah biru', { a: '#1a50ff', b: '#ff1408', p: 0, sp: 3, at: ['kisi', 'kaca', 'belakang'], hl: 0 }], ['Full kuning', { a: '#ff9a10', b: '#ff9a10', p: 2, sp: 2, at: ['atap', 'bumper', 'belakang'], hl: 0 }], ['Full lampu', { a: '#1a50ff', b: '#ff1408', p: 4, sp: 4, at: K.TEMPAT.map(q => q[0]), hl: 1 }]].map(([n, q]) => ({ n, set: { a: q.a, b: q.b, pa: K.POLA[q.p].a, pb: K.POLA[q.p].b, sp: q.sp, at: q.at, hl: q.hl } }));
 /* which side is lit at a given time: [left, right] */
 K.kedip = (s, time, soft) => { const k = Math.floor((time * K.LAJU[s.sp - 1] * (soft ? .3 : 1) % 1) * 16); return [s.pa >> k & 1, s.pb >> k & 1, k]; };
-K.SIREN = { wail: { name: 'Ngiung', range: 105, rate: 1, pub: .3, noise: 1 }, yelp: { name: 'Wuk wuk', range: 78, rate: 1.9, pub: .42, noise: 1.3 }, hilo: { name: 'Ninu', range: 88, rate: 1.25, pub: .24, noise: .7 } };
+/* the three sounds an Indonesian siren box loops; the single "tot tot" has its own button */
+K.SIREN = { totwuk: { name: 'Tot wuk', range: 105, rate: 1, pub: .3, noise: 1 }, wuk: { name: 'Wuk wuk', range: 78, rate: 1.9, pub: .42, noise: 1.3 }, ninu: { name: 'Ninu', range: 88, rate: 1.25, pub: .24, noise: .7 } };
 K.RANKS = [[0, 'Sopir magang'], [3, 'Sopir honorer'], [7, 'Sopir dinas'], [12, 'Sopir senior'], [18, 'Komandan konvoi'], [25, 'Legenda jalanan']];
 }
