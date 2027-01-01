@@ -76,16 +76,16 @@ K.TEMPER = {
 K.need = p => p.need || Math.min(5, Math.max(1, Math.ceil(p.pay * 1.5 - .3)));
 K.PEOPLE = [
   { id: 'presiden', name: 'Presiden Adiwangsa', pendek: 'Presiden', role: 'Presiden', t: 'wibawa', pay: 1.6, need: 4, lv: 1, ri: 1, face: { skin: '#b9855c', hair: 'peci', hc: '#8d8d8b', top: 'suit', age: 1, w: 1.08 } },
-  { id: 'ibu', name: 'Ibu Negara Kinasih', pendek: 'Ibu Negara', role: 'Ibu Negara', t: 'sabar', pay: 1.1, need: 3, lv: 1, face: { skin: '#d3a077', hair: 'bun', hc: '#2a1d17', ear: 1, top: 'batik', bc: '#9c2f45', w: .96 } },
+  { id: 'ibu', jk: 'w', name: 'Ibu Negara Kinasih', pendek: 'Ibu Negara', role: 'Ibu Negara', t: 'sabar', pay: 1.1, need: 3, lv: 1, face: { skin: '#d3a077', hair: 'bun', hc: '#2a1d17', ear: 1, top: 'batik', bc: '#9c2f45', w: .96 } },
   { id: 'wapres', name: 'Wakil Presiden Suryadi', pendek: 'Wakil Presiden', role: 'Wakil Presiden', t: 'sabar', pay: 1.3, need: 3, lv: 2, face: { skin: '#a8744c', hair: 'short', hc: '#4a4642', gl: 1, top: 'suit', w: 1 } },
   { id: 'slamet', name: 'Pak Slamet', role: 'Ajudan Presiden', t: 'sabar', pay: 1, lv: 1, face: { skin: '#b9835a', hair: 'peci', mou: 1, top: 'khaki', age: 1, w: 1.08 } },
-  { id: 'ratna', name: 'Bu Ratna', role: 'Protokol Istana', t: 'buru', pay: 1.25, lv: 1, face: { skin: '#c89468', hair: 'hijab', hc: '#2f6d73', top: 'khaki', w: 1 } },
+  { id: 'ratna', jk: 'w', name: 'Bu Ratna', role: 'Protokol Istana', t: 'buru', pay: 1.25, lv: 1, face: { skin: '#c89468', hair: 'hijab', hc: '#2f6d73', top: 'khaki', w: 1 } },
   { id: 'gunadi', name: 'Pak Gunadi', role: 'Dokter kepresidenan', t: 'mabuk', pay: 1.4, lv: 2, face: { skin: '#a8744c', hair: 'short', hc: '#1b1613', gl: 1, top: 'batik', bc: '#7a3b1f', w: .94 } },
-  { id: 'keisha', name: 'Mbak Keisha', role: 'Tim media Istana', t: 'konten', pay: 1.5, lv: 3, face: { skin: '#dcae86', hair: 'long', hc: '#5a2f1c', sun: 1, top: 'tee', bc: '#d94f7c', w: .92 } },
+  { id: 'keisha', jk: 'w', name: 'Mbak Keisha', role: 'Tim media Istana', t: 'konten', pay: 1.5, lv: 3, face: { skin: '#dcae86', hair: 'long', hc: '#5a2f1c', sun: 1, top: 'tee', bc: '#d94f7c', w: .92 } },
   { id: 'tagor', name: 'Pak Tagor', role: 'Kepala Dapur Istana', t: 'tidur', pay: 1.65, lv: 4, face: { skin: '#a06c46', hair: 'bald', mou: 2, top: 'suit', age: 1, w: 1.2 } },
-  { id: 'melati', name: 'Bu Melati', role: 'Ketua Dewan', t: 'gengsi', pay: 1.8, lv: 5, face: { skin: '#d3a077', hair: 'bun', hc: '#17120f', ear: 1, top: 'suit', bc: '#7c1d3b', w: .98 } },
+  { id: 'melati', jk: 'w', name: 'Bu Melati', role: 'Ketua Dewan', t: 'gengsi', pay: 1.8, lv: 5, face: { skin: '#d3a077', hair: 'bun', hc: '#17120f', ear: 1, top: 'suit', bc: '#7c1d3b', w: .98 } },
   { id: 'wiryo', name: 'Pak Wiryo', role: 'Juru bicara Istana', t: 'citra', pay: 2.1, lv: 6, face: { skin: '#b17c54', hair: 'peci', gl: 1, top: 'suit', age: 1, w: 1 } },
-  { id: 'intan', name: 'Bu Intan', role: 'Menteri Urusan Rapat', t: 'buru', pay: 2.3, lv: 7, face: { skin: '#cf9a70', hair: 'hijab', hc: '#8a2e46', gl: 1, top: 'batik', bc: '#1f4f6b', w: .96 } },
+  { id: 'intan', jk: 'w', name: 'Bu Intan', role: 'Menteri Urusan Rapat', t: 'buru', pay: 2.3, lv: 7, face: { skin: '#cf9a70', hair: 'hijab', hc: '#8a2e46', gl: 1, top: 'batik', bc: '#1f4f6b', w: .96 } },
   { id: 'bonar', name: 'Pak Bonar', role: 'Komandan pengawal', t: 'galak', pay: 2.5, lv: 8, face: { skin: '#96633f', hair: 'short', hc: '#9a9a98', mou: 3, top: 'green', age: 1, w: 1.12 } },
   { id: 'tamu', name: 'Yang Mulia Orlando', role: 'Tamu negara dari Kerajaan Seberang', t: 'tamu', pay: 3.2, lv: 9, face: { skin: '#e3b894', hair: 'crown', hc: '#c9a24a', mou: 4, top: 'royal', w: 1.04 } }];
 

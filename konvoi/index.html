@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Iring-Iringan Presiden</title>
-<meta name="claude:search" content="Iring-Iringan Presiden is a 3D Indonesian presidential motorcade driving game. You drive the white President's car with its INDONESIA 1 plate in the middle of the convoy, and build the rest yourself: up to 8 police motorcycles, 4 escort cars in front and 5 cars behind, picked from 40 cars in any colour. Custom strobe, tot tot and sirens from recordings, talking outriders. Ten levels in Jakarta, the toll road and Puncak. Passengers and the public get angry, and a crash or a river gets you fired. Also called a patwal or RI 1 convoy simulator.">
+<meta name="claude:search" content="Iring-Iringan Presiden is a 3D Indonesian presidential motorcade driving game. You drive the President's white car in the middle and build the convoy yourself: up to 8 police motorcycles, 4 escort cars in front and 5 cars behind, picked from 40 cars in any colour. Custom strobe, indicators and hazard lights, tot tot and recorded sirens, talking outriders, and a loudspeaker that clears every lane. Ten levels in Jakarta, the toll road and Puncak. Angry drivers and passengers lean out of the window and complain; a crash or a river gets you fired. A patwal or RI 1 convoy simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
 <style>
@@ -85,6 +85,10 @@ svg{display:block;width:100%;height:100%}
 #say{position:absolute;left:50%;bottom:calc(138px + var(--sb));transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#15151ad9;border-radius:12px;padding:8px 18px 8px 8px;width:max-content;max-width:min(560px,calc(100% - 28px))}#say .fc{width:64px;height:64px}#say p{font-size:18px;line-height:1.25}#sayn{display:block;font-size:14.5px;color:#d0d0d8}#sayf[hidden]+div{padding-left:10px}
 #box{position:absolute;left:calc(14px + var(--sl));bottom:calc(14px + var(--sb));display:grid;grid-template-columns:repeat(5,86px);gap:6px;background:#1c1c21e6;border-radius:13px;padding:8px}
 #box button{position:relative;border:0;border-radius:8px;background:#3a3a43;color:#fff;font-weight:700;font-size:15.5px;min-height:46px;padding:5px 3px 3px;line-height:1.1;box-shadow:inset 0 -3px 0 #0006}#box [aria-pressed=true]{background:#d3201f;box-shadow:inset 0 3px 0 #0004}#box [data-k=klakson]{touch-action:none;user-select:none;-webkit-user-select:none}#box [data-k=patwal][aria-pressed=true]{background:#0b7a46}kbd{font:inherit;font-size:13px;opacity:.72;margin-left:5px}
+/* indicators: dark until they are on, then they blink with the lamps on the car */
+#sein{position:absolute;left:calc(498px + var(--sl));bottom:calc(14px + var(--sb));display:flex;gap:6px;background:#1c1c21e6;border-radius:13px;padding:8px}#sein button{border:0;border-radius:8px;background:#3a3a43;color:#b9b9c2;width:54px;min-height:46px;display:grid;place-items:center;padding:3px 0 2px;box-shadow:inset 0 -3px 0 #0006;line-height:1}#sein svg{width:26px;height:26px;fill:currentColor}#sein kbd{margin:0}#sein [aria-pressed=true]{background:#26262c;color:#6f7a70;box-shadow:inset 0 0 0 2px #35d06a}#sein .on{color:#4bf083!important}#sein [data-k=hazard][aria-pressed=true]{box-shadow:inset 0 0 0 2px #ff5a4a}#sein [data-k=hazard].on{color:#ff6a58!important}
+/* an angry driver's words */
+#omel{position:absolute;left:0;top:0;max-width:min(230px,60vw);width:max-content;background:#fff;color:#17171c;border-radius:12px;padding:7px 12px 6px;font-weight:700;font-size:15.5px;line-height:1.2;box-shadow:0 3px 12px #0006}#omel::after{content:"";position:absolute;left:var(--x,50%);bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #fff;border-bottom:0}
 #dial{position:absolute;right:calc(18px + var(--sr));bottom:calc(12px + var(--sb));text-align:right;text-shadow:0 1px 8px #000a}#spd{font-size:74px;font-weight:900;line-height:.86;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#dial small{font-size:16px;font-weight:700;margin-left:5px}#dial .mt{width:170px;margin:4px 0 0 auto;background:#0007}#hp{background:#fff}#hpt{display:block;font-weight:700;min-height:22px;font-size:15px}
 #rescue{position:absolute;left:50%;bottom:calc(60px + var(--sb));transform:translateX(-50%);border:0;border-radius:9px;background:#ffc53a;color:#17171c;font-weight:900;min-height:48px;padding:8px 20px 6px}
 #touch{display:none}
@@ -92,7 +96,7 @@ svg{display:block;width:100%;height:100%}
 #pad{pointer-events:auto;touch-action:none;position:absolute;left:calc(14px + var(--sl));bottom:calc(16px + var(--sb));width:clamp(168px,34vw,250px);height:84px;border-radius:42px;background:#15151a8c;display:grid;place-items:center;user-select:none;-webkit-user-select:none}#knob{width:68px;height:68px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:14.5px;grid-area:1/1}
 #ped{position:absolute;right:calc(14px + var(--sr));bottom:calc(16px + var(--sb));display:flex;gap:10px;align-items:flex-end}#ped button{touch-action:none;user-select:none;-webkit-user-select:none;border:0;border-radius:12px;color:#fff;font-weight:900;font-size:17px;width:74px;height:84px;background:#8b1210d9}#ped #gasb{height:112px;background:#0b6b3fe0}#ped .on{filter:brightness(1.5)}
 .touch #box{left:calc(14px + var(--sl));bottom:calc(112px + var(--sb));grid-template-columns:repeat(5,64px);gap:5px;padding:6px}.touch #box button{font-size:14px;min-height:44px}
-.touch #dial{right:calc(184px + var(--sr))}.touch #spd{font-size:50px}.touch #dial .mt{width:110px}.touch #say{bottom:calc(226px + var(--sb))}
+.touch #dial{right:calc(184px + var(--sr))}.touch #spd{font-size:50px}.touch #dial .mt{width:110px}.touch #say{bottom:calc(226px + var(--sb))}.touch #sein{left:auto;right:calc(14px + var(--sr));bottom:calc(138px + var(--sb));gap:5px;padding:6px}.touch #sein button{width:46px;min-height:44px}
 
 /* letters */
 #sheet,#pause{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:#0006}
@@ -109,14 +113,17 @@ svg{display:block;width:100%;height:100%}
 @media(max-width:899px) and (orientation:portrait){
 #box{grid-template-columns:repeat(5,minmax(0,86px));max-width:calc(100% - 28px)}#box kbd{display:none}#menu{left:0;right:0;width:auto;top:36%;bottom:0;border-radius:14px 14px 0 0;padding:12px 10px calc(8px + var(--sb))}#menu h1{font-size:23px;grid-column:1}#menu>header{padding-bottom:8px}#sub{display:none}.me{grid-row:1;display:flex;gap:12px;align-items:center}.me b{font-size:17px}#rank{display:none}
 #sign{min-width:0;width:calc(100% - 28px - 116px);left:14px;transform:none}#sign>b{font-size:19px}#pax{top:calc(92px + var(--st));width:150px}.px .fc{width:42px;height:42px}.px b{font-size:14px}#pub{position:absolute;right:0;top:80px;width:136px;font-size:14px}#ask{top:calc(300px + var(--st));width:max-content}
-.touch #box{left:14px;right:14px;margin-inline:auto;width:auto;max-width:420px;bottom:calc(140px + var(--sb));grid-template-columns:repeat(5,1fr)}.touch #say{bottom:calc(254px + var(--sb))}#say p{font-size:16.5px}#dial .mt{width:110px}#spd{font-size:54px}#dial,.touch #dial{right:14px;top:calc(150px + var(--st));bottom:auto}#say{bottom:calc(132px + var(--sb))}}
+.touch #box{left:14px;right:14px;margin-inline:auto;width:auto;max-width:420px;bottom:calc(151px + var(--sb));grid-template-columns:repeat(5,1fr)}.touch #sein{right:auto;left:calc(14px + var(--sl));bottom:calc(102px + var(--sb));padding:0;background:none}.touch #sein button{width:48px}.touch #say{bottom:calc(260px + var(--sb))}#say p{font-size:16.5px}#dial .mt{width:110px}#spd{font-size:54px}#dial,.touch #dial{right:14px;top:calc(150px + var(--st));bottom:auto}#say{bottom:calc(132px + var(--sb))}}
 @media(max-width:899px) and (orientation:landscape){#menu{width:min(440px,56vw);top:8px;bottom:8px;left:calc(8px + var(--sl));padding:8px}#menu h1{font-size:22px;grid-column:1}#sub,#rank{display:none}.me{grid-row:1;display:flex;gap:12px;align-items:center}.me b{font-size:16px}#menu>header{padding-bottom:4px;align-items:center}#menu>footer{padding:7px 10px}.go{min-height:44px}}
-@media(max-height:480px){#box{grid-template-columns:repeat(5,64px);gap:5px;padding:6px}#box button{font-size:14px}#box kbd{display:none}.px{padding:3px 8px 3px 3px}.px .fc{width:36px;height:36px}#pax{width:150px;gap:4px}.px .tx{gap:2px}.px b{font-size:14px}#sign{padding:4px 12px 5px}#sign>b{font-size:18px}#pub{width:132px;padding:5px 9px 8px;font-size:14px}#say .fc{width:48px;height:48px}#say p{font-size:16px}.touch #say{left:calc(364px + var(--sl));right:calc(14px + var(--sr));bottom:calc(136px + var(--sb));transform:none;width:fit-content;max-width:none}#ask{top:calc(80px + var(--st))}.touch #box{left:calc(14px + var(--sl));bottom:calc(106px + var(--sb));grid-template-columns:repeat(5,60px)}.touch #box button{font-size:13px;min-height:44px}}
+@media(max-height:480px){#box{grid-template-columns:repeat(5,64px);gap:5px;padding:6px}#box button{font-size:14px}#box kbd{display:none}.px{padding:3px 8px 3px 3px}.px .fc{width:36px;height:36px}#pax{width:150px;gap:4px}.px .tx{gap:2px}.px b{font-size:14px}#sign{padding:4px 12px 5px}#sign>b{font-size:18px}#pub{width:132px;padding:5px 9px 8px;font-size:14px}#say .fc{width:48px;height:48px}#say p{font-size:16px}.touch #say{left:calc(364px + var(--sl));right:calc(14px + var(--sr));bottom:calc(136px + var(--sb));transform:none;width:fit-content;max-width:none}#sein{left:calc(380px + var(--sl))}.touch #pad{width:clamp(168px,28vw,250px)}.touch #sein{right:auto;left:calc(22px + clamp(168px,28vw,250px) + var(--sl));bottom:calc(36px + var(--sb));padding:0;background:none;gap:4px}.touch #sein button{width:45px}#ask{top:calc(80px + var(--st))}.touch #box{left:calc(14px + var(--sl));bottom:calc(106px + var(--sb));grid-template-columns:repeat(5,60px)}.touch #box button{font-size:13px;min-height:44px}}
 @media(max-width:560px){.big{font-size:17px}.quote{font-size:16px;padding:8px}.quote .fc{width:64px;height:64px}#letter{gap:9px}#letter h1{font-size:28px}.ttl{gap:8px 14px;padding:4px 4px 4px 0}.acts button:not(.go){flex:1 1 auto}}
 @media(max-width:560px){.ketuk{grid-template-columns:1fr;gap:0}}
 @media(max-height:480px),(max-height:700px) and (orientation:portrait){#pax.rapat{grid-template-columns:1fr 1fr}.rapat .px{gap:5px;padding:3px 7px 3px 3px}#pax.rapat .fc{width:36px;height:36px}.rapat b{display:none}}
-@media(max-width:760px) and (max-height:480px){#sign{left:calc(172px + var(--sl));transform:none;min-width:0;width:calc(100% - 172px - 262px - var(--sl) - var(--sr));grid-template-columns:minmax(0,1fr) auto;gap:0 8px}#sign>b{font-size:16px}}
+@media(max-width:760px) and (max-height:480px){.touch #spd{font-size:38px}.touch #dial small{font-size:14px;margin-left:3px}#sign{left:calc(172px + var(--sl));transform:none;min-width:0;width:calc(100% - 172px - 262px - var(--sl) - var(--sr));grid-template-columns:minmax(0,1fr) auto;gap:0 8px}#sign>b{font-size:16px}}
 @media(max-width:420px){#box kbd{display:none}#sign{padding-inline:12px;grid-template-columns:minmax(0,1fr) auto;gap:0 9px}#sign>b{font-size:16.5px}#box button,.touch #box button{font-size:13px;padding-inline:0}.slot .fc{width:34px;height:34px}.job .tx,.who .tx{font-size:14px}.st i{width:14px;height:14px}.pic{width:62px;height:62px}.fc{width:52px;height:52px}#tabs button{padding-inline:9px;font-size:15px}.cars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* on a wide screen the words stand beside the buttons, so the lamps of the car stay in view */
+@media(min-width:1200px){body:not(.touch) #say{left:calc(704px + var(--sl));right:calc(258px + var(--sr));bottom:calc(14px + var(--sb));transform:none;width:fit-content;max-width:560px}}
+@media(max-width:700px) and (orientation:portrait){body:not(.touch) #sein{left:calc(14px + var(--sl));bottom:calc(140px + var(--sb))}body:not(.touch) #say{bottom:calc(210px + var(--sb))}}
 @media(max-width:340px){#sign{padding-inline:9px;gap:0 6px}#sign>b{font-size:13.5px}#spd,.touch #spd{font-size:38px;line-height:1}#say p{font-size:15px}}
 </style>
 </head>
@@ -132,6 +139,7 @@ svg{display:block;width:100%;height:100%}
 </main>
 
 <div id="hud" hidden>
+  <div id="omel" hidden></div>
   <div id="pax"></div>
   <div id="sign"><b id="nxt"></b><b id="dst"></b><b id="spare"></b><b id="tim"></b><i><span id="prog"></span></i></div>
   <div id="tr"><div id="pub"><span id="publ"></span><i class="mt"><u id="pubu"></u></i></div>
@@ -140,6 +148,7 @@ svg{display:block;width:100%;height:100%}
   <div id="ask" hidden><span id="askt"></span><i class="mt"><u id="asku"></u></i></div>
   <div id="say" role="status" hidden><span class="fc" id="sayf"></span><div><b id="sayn"></b><p id="sayt"></p></div></div>
   <div id="box"><button type="button" data-k="horn"></button><button type="button" data-k="wuk"></button><button type="button" data-k="wiu"></button><button type="button" data-k="yelp"></button><button type="button" data-k="tet"></button><button type="button" data-k="ninu"></button><button type="button" data-k="strobe"></button><button type="button" data-k="klakson"></button><button type="button" data-k="toa"></button><button type="button" data-k="patwal"></button></div>
+  <div id="sein" role="group" aria-label="Lampu sein"><button type="button" data-k="kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 12 3v5h10v8H12v5z"/></svg><kbd></kbd></button><button type="button" data-k="hazard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1zM12 7.4 5.6 18.4h12.8zM12 11.2 15 16.4H9z" fill-rule="evenodd"/></svg><kbd></kbd></button><button type="button" data-k="kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12 12 3v5H2v8h10v5z"/></svg><kbd></kbd></button></div>
   <div id="dial"><span id="hpt"></span><b id="spd">0</b><small id="kmh">km/jam</small><i class="mt"><u id="hp"></u></i></div>
   <button id="rescue" type="button" hidden></button>
   <div id="touch"><div id="pad"><span id="knob"><span id="padl"></span></span></div><div id="ped"><button id="remb" type="button"></button><button id="gasb" type="button"></button></div></div>
@@ -155,6 +164,7 @@ svg{display:block;width:100%;height:100%}
 <script src="js/textures.js"></script>
 <script src="js/materials.js"></script>
 <script src="js/vehicles.js"></script>
+<script src="js/orang.js"></script>
 <script src="js/cars.js"></script>
 <script src="js/models.js"></script>
 <script src="js/models2.js"></script>
