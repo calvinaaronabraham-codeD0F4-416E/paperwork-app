@@ -39,8 +39,11 @@ class Mesin {
   stop() { const s = this.s; s.set(this.out.gain, 0, .04); setTimeout(() => { for (const n of this.nodes) { try { n.stop?.(); } catch { /* already stopped */ } n.disconnect(); } }, 260); }
 }
 
+/* the recordings: inside the page when it is one file (see gabung.js), otherwise beside it */
+const ambil = async f => { const e = document.getElementById('suara-' + f); if (e) { const s = atob(e.textContent), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); e.remove(); return b.buffer; } const r = await fetch(`suara/${f}.mp3`); if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); };
+
 K.Sound = class {
-  constructor() { this.on = true; this.ok = false; this.loops = {}; this.buf = {}; this.dalam = false; this.said = []; this.htT = 16; this.ber = {}; for (const f of ['patwal', 'sirene', 'ht', 'warga']) { this.ber[f] = fetch(`suara/${f}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); this.ber[f].catch(() => {}); } }
+  constructor() { this.on = true; this.ok = false; this.loops = {}; this.buf = {}; this.dalam = false; this.said = []; this.htT = 16; this.ber = {}; for (const f of ['patwal', 'sirene', 'ht', 'warga']) { this.ber[f] = ambil(f); this.ber[f].catch(() => {}); } }
   gain(v) { const g = this.c.createGain(); g.gain.value = v; return g; }
   filt(t, f, q = .7, db = 0) { const x = this.c.createBiquadFilter(); x.type = t; x.frequency.value = f; x.Q.value = q; x.gain.value = db; return x; }
   loop() { const s = this.c.createBufferSource(); s.buffer = this.noise; s.loop = true; s.start(0, Math.random() * 1.9); return s; }
