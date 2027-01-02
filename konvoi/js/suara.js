@@ -101,3 +101,18 @@ window.K.OMEL = {
   toa: [['p', "Iya, iya! Ini juga lagi minggir!"], ['w', "Minggir ke mana? Sudah mentok ini!"], ['p', "Saya juga bayar pajak, Pak!"], ['w', "Teriak terus! Kuping saya sakit!"]],
   sirene: [['p', "Konvoi lagi, konvoi lagi! Saya telat kerja!"], ['w', "Anak saya jadi bangun, tuh!"], ['p', "Jalan ini punya semua orang, woi!"], ['w', "Tiap hari begini terus! Capek saya!"], ['p', "Pusing saya dengar sirene itu!"]]
 };
+/* the general, Force 1 and the President: made by computer, in suara/komando.mp3; the words themselves stand in data.js */
+window.K.VK = {
+  f_iring: [0.1, 2.794], f_perisai: [3.014, 2.768], f_depan: [5.902, 2.173], f_belakang: [8.195, 2.518], f_fokus: [10.833, 1.488],
+  f_lumpuh1: [12.441, 1.264], f_lumpuh2: [13.824, 0.659], f_lumpuh3: [14.603, 1.146], f_aman1: [15.869, 2.373], f_aman2: [18.363, 2.172],
+  f_ram: [20.655, 1.836], f_terobos: [22.611, 2.003], f_lin60: [24.734, 2.674], f_lin30: [27.527, 1.939], f_turun: [29.586, 2.192],
+  f_bantuan: [31.898, 2.772], f_bersih: [34.79, 2.436], f_rebah: [37.346, 1.632], f_pinggir: [39.098, 2.577], f_tangki: [41.795, 1.52],
+  f_panas: [43.435, 2.314], f_jauh: [45.869, 2.392], f_laju: [48.381, 1.33], f_tinggi: [49.831, 2.98], p_mari: [52.931, 1.716],
+  p_terima: [54.767, 3.407], j_lv0: [58.294, 4.129], j_lv1: [62.544, 3.466], j_lv2: [66.13, 3.765], j_lv3: [70.015, 3.639],
+  j_lv4: [73.774, 4.115], j_lv5: [78.009, 4.686], j_lv6: [82.814, 5.083], j_lv7: [88.017, 3.09], j_lv8: [91.228, 3.595],
+  j_lv9: [94.942, 4.281], j_lv10: [99.343, 3.143], j_lv11: [102.606, 4.032], j_halo1: [106.758, 3.795], j_halo2: [110.673, 4.194],
+  j_kejar: [114.987, 4.073], j_motor: [119.18, 3.512], j_blokade: [122.811, 3.841], j_turun: [126.772, 5.732], j_jitukiri: [132.624, 3.194],
+  j_jitukanan: [135.938, 3.277], j_longsor: [139.336, 3.437], j_bagus1: [142.892, 1.628], j_bagus2: [144.64, 1.627], j_salah: [146.387, 3.04],
+  j_turunsekarang: [149.547, 2.477], j_maju: [152.144, 2.264], j_hebat: [154.528, 2.094], j_gagal: [156.743, 2.539], j_istana1: [159.402, 3.365],
+  j_istana2: [162.887, 2.872], j_istana3: [165.88, 3.092], j_satu: [169.092, 1.162], j_berangkat: [170.374, 2.113], j_latihan: [172.607, 3.282]
+};

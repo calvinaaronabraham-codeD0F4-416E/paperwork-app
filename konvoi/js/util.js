@@ -12,6 +12,8 @@ K.rng = seed => { let a = seed >>> 0; const f = () => { a = a + 0x6D2B79F5 | 0; 
   f.range = (a, b) => a + f() * (b - a); f.int = (a, b) => Math.floor(f.range(a, b + 1)); f.pick = l => l[Math.floor(f() * l.length)]; f.chance = p => f() < p; return f; };
 
 /* Smooth curve through [x, y] points that never overshoots. */
+/* adds methods and getters to a class that lives in another file */
+K.lengkapi = (kelas, o) => Object.defineProperties(kelas.prototype, Object.getOwnPropertyDescriptors(o));
 K.curve = pts => { const n = pts.length, m = [], d = [];
   for (let i = 0; i < n - 1; i++) d[i] = (pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]);
   m[0] = d[0]; m[n - 1] = d[n - 2];

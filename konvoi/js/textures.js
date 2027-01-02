@@ -49,14 +49,14 @@ K.TOWERS = ['MENARA KHATULISTIWA', 'BANK NUSARAYA', 'GRAHA SAMUDRA', 'WISMA CEND
 const panel = (x, w, h, lines, { bg = '#0b6b3f', fg = '#fff' } = {}) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = h * .025; x.beginPath(); x.roundRect(h * .035, h * .035, w - h * .07, h * .93, h * .07); x.stroke(); lines.forEach(([t, X, Y, px, a = 'center']) => text(x, t, X * w, Y * h, px * h, fg, { w: 600, a, max: w * .9 })); };
 const arrow = (x, X, Y, s, rot, col = '#fff') => { x.save(); x.translate(X, Y); x.rotate(rot); x.fillStyle = col; x.beginPath(); x.moveTo(0, -s); x.lineTo(s * .55, -s * .25); x.lineTo(s * .18, -s * .25); x.lineTo(s * .18, s); x.lineTo(-s * .18, s); x.lineTo(-s * .18, -s * .25); x.lineTo(-s * .55, -s * .25); x.fill(); x.restore(); };
 
-K.texSigns = () => { const S = sheet(2048, 2560), c = S.cell, r = K.rng(4);
+K.texSigns = () => { const S = sheet(2048, 3072), c = S.cell, r = K.rng(4);
   c('white', 16, 16, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); });
   K.SHOPS.forEach(([t, bg, fg], i) => c('shop' + i, 500, 92, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bg); g.addColorStop(1, bg); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.14)'; x.fillRect(0, h * .84, w, h * .16); text(x, t, w / 2, h * .46, 54, fg, { max: w * .92 }); }));
   K.TOWERS.forEach((t, i) => c('tower' + i, 500, 66, (x, w, h) => { x.fillStyle = '#10151c'; x.fillRect(0, 0, w, h); text(x, t, w / 2, h / 2, 46, ['#fff', '#ffd45a', '#9fdcff'][i % 3], { max: w * .94 }); }));
   const dir = (n, rows) => c(n, 620, 250, (x, w, h) => { panel(x, w, h, []); rows.forEach(([t, rot], i) => { const Y = h * (rows.length === 1 ? .5 : .28 + i * .44 / (rows.length - 1)); arrow(x, 62, Y, 34, rot); text(x, t, 118, Y, rows.length > 2 ? 54 : 68, '#fff', { w: 600, a: 'left', max: 470 }); }); });
   const up = 0, lf = -Math.PI / 2, rt = Math.PI / 2;
   dir('dir0', [['Thamrin', up], ['Tanah Abang', lf], ['Menteng', rt]]); dir('dir1', [['Sudirman', up], ['Karet', lf], ['Kuningan', rt]]); dir('dir2', [['Gatot Subroto', up], ['Semanggi', lf], ['Blok M', rt]]); dir('dir3', [['Senayan', up], ['Slipi', lf]]);
-  dir('tol0', [['Bandara Int’l', up], ['Pluit', lf]]); dir('tol1', [['Bandara Int’l', up], ['Kapuk', lf]]); dir('tol2', [['Terminal 1 · 2 · 3', up]]); dir('pck0', [['Puncak', up], ['Cianjur', up]]); dir('pck1', [['Kebun Teh', up], ['Cisarua', lf]]);
+  dir('tol0', [['Bandara Int’l', up], ['Pluit', lf]]); dir('tol1', [['Bandara Int’l', up], ['Kapuk', lf]]); dir('tol2', [['Terminal 1 · 2 · 3', up]]); dir('mon0', [['Merdeka Barat', lf], ['Harmoni', up]]); dir('mon1', [['Merdeka Selatan', lf], ['Thamrin', up]]); dir('mon2', [['Monas', lf], ['Gambir', up]]); dir('hal0', [['Halim', up], ['Semanggi', lf]]); dir('hal1', [['Halim', up], ['Cawang', lf]]); dir('hal2', [['Bandara Halim', up]]); dir('pck0', [['Puncak', up], ['Cianjur', up]]); dir('pck1', [['Kebun Teh', up], ['Cisarua', lf]]);
   c('gate', 1100, 120, (x, w, h) => { x.fillStyle = '#0d3f86'; x.fillRect(0, 0, w, h); text(x, 'GERBANG TOL KAPUK MUARA', w / 2, h / 2, 82, '#fff', { max: w * .95 }); });
   c('gto', 200, 120, (x, w, h) => { x.fillStyle = '#0a0d0a'; x.fillRect(0, 0, w, h); text(x, 'GTO', w / 2, h * .34, 52, '#4dff7a'); text(x, '▼', w / 2, h * .74, 44, '#4dff7a'); });
   c('gtx', 200, 120, (x, w, h) => { x.fillStyle = '#0a0d0a'; x.fillRect(0, 0, w, h); text(x, 'KHUSUS', w / 2, h * .34, 44, '#ffb52e'); text(x, '▼', w / 2, h * .74, 44, '#ffb52e'); });
@@ -75,7 +75,7 @@ K.texSigns = () => { const S = sheet(2048, 2560), c = S.cell, r = K.rng(4);
   const t = fin(S.c, true, false); K.SIGN = S.map; return t; };
 
 /* Number plates and paintwork for vehicles. Texel "w" is plain white. */
-K.texFleet = () => { const S = sheet(1024), c = S.cell, r = K.rng(99);
+K.texFleet = () => { const S = sheet(1024, 1280), c = S.cell, r = K.rng(99);
   c('w', 16, 16, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); });
   const plate = (n, t, bg, fg) => c(n, 190, 62, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = 3; x.strokeRect(4, 4, w - 8, h - 8); text(x, t, w / 2, h * .42, 40, fg, { max: w * .9 }); text(x, '05·29', w / 2, h * .82, 13, fg); });
   ['B 1847 KJT', 'B 2390 SUV', 'F 1126 PCK', 'D 1785 AE', 'B 6071 TNA', 'B 1945 RI'].forEach((t, i) => plate('p' + i, t, '#f4f4f0', '#111')); plate('pk', 'B 7120 UM', '#f0c400', '#111'); plate('pd', 'RI 77', '#b3141b', '#fff'); plate('pv', 'RI 7', '#111', '#fff'); plate('pi', 'INDONESIA 1', '#b3141b', '#fff'); plate('pp', '17-07', '#111', '#ffd21f');
@@ -95,5 +95,6 @@ K.texFleet = () => { const S = sheet(1024), c = S.cell, r = K.rng(99);
   c('pasp', 250, 56, (x, w, h) => { x.fillStyle = '#15171a'; x.fillRect(0, 0, w, h); text(x, 'PASPAMPRES', w / 2, h / 2, 42, '#e9ebee', { max: w * .92 }); });
   c('polisi', 300, 64, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'POLISI', w / 2, h / 2, 58, '#12306e', { max: w * .94 }); });
   c('rihel', 400, 44, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'REPUBLIK INDONESIA', w / 2, h / 2, 36, '#1a1a1c', { max: w * .96 }); });
+  for (const [n, t, fg] of [['tniad', 'TNI AD', '#1b1e17'], ['tniau', 'TNI AU', '#1d2321'], ['force1', 'FORCE 1', '#e8ebe6'], ['pasus', 'PASUKAN KHUSUS', '#e8ebe6']]) c(n, n === 'pasus' ? 340 : 200, 52, (x, w, h) => { x.fillStyle = fg[1] === 'e' ? '#1d2022' : '#a9ada2'; x.fillRect(0, 0, w, h); text(x, t, w / 2, h / 2, 42, fg, { max: w * .92 }); });
   const t = fin(S.c, true, false); K.FLEETUV = S.map; return t; };
 }
