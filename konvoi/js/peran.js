@@ -12,7 +12,7 @@ const DEKAT = 130, ATAP = 150, NOL = { steer: 0, gas: 0, brake: 0, naik: 0 };
 
 Object.assign(K.Sim.prototype, {
   /* put the player where they start; returns how far forward the cars and the player reach */
-  masuk(pr, dep, setup, f) { const R = this.R, RI = this.RI, n = this.mot.n; let def, kind, col, s, d = this.d0; this.heli = pr === 'heli'; this.reqT = 15;
+  masuk(pr, dep, setup, f) { const R = this.R, RI = this.RI, n = this.mot.n; let def, kind, col, s, d = this.d0; if (pr === 'kursi') { this.siapStaf(setup); if (setup.heli?.ikut) this.udara(setup.heli); return f; } this.heli = pr === 'heli'; this.reqT = 15;
     if (this.heli) { def = K.HELI.find(q => q.id === setup.heli?.id) || K.HELI[0]; kind = def.id; col = setup.heli?.paint; s = RI.s - 4; d = this.d0 * .5; }
     else if (pr === 'motor') { def = K.MOTOR; kind = this.mot.pas ? 'mogep' : 'moge'; col = this.mot.paint; const [a, e] = this.baris(0, n); s = f + 7 + this.baris(n - 1, n)[0] - a; d = this.jalur(d + e); }
     else if (pr === 'force') { def = K.BEARCAT; kind = 'bearcat'; col = '#101215'; s = f + 6 + K.DIM.bearcat[0] / 2; f = s + K.DIM.bearcat[0] / 2; this.pol = true; }
@@ -21,8 +21,8 @@ Object.assign(K.Sim.prototype, {
     if (this.heli) { Object.assign(this.P, { ref: o.y, alt: 24, y: o.y + 24, pitch: 0, jeda: 0 }); this.tinggi = setup.tinggi; } else if (!this.heli && setup.heli?.ikut) this.udara(setup.heli); return f; },
 
   /* ---------- the convoy on its own ---------- */
-  pandu(dt) { const H = this.H, P = this.P, R = this.R, L = this.L, RI = this.RI, last = this.cars.at(-1), heli = this.heli, v = Math.max(0, H.v), depan = P.s - H.s, jd = Math.hypot(P.x - RI.x, P.z - RI.z), dikawal = heli ? jd < 190 : depan > 4 && depan < 190 && (this.strobe || !!this.siren);
-    let kk = 1e-4; for (const x of [0, 10, 22, 36, 52, 70]) kk = Math.max(kk, Math.abs(R.k[clamp(Math.round((H.s + x) / 2), 0, R.n - 1)])); let mau = Math.min((this.kerb ? 10.8 : { kota: 15.6, tol: 26, puncak: 12.8 }[this.id]) * (dikawal ? 1.08 : .9), Math.sqrt(2.7 / kk));
+  pandu(dt) { const H = this.H, P = this.P, R = this.R, L = this.L, RI = this.RI, last = this.cars.at(-1), heli = this.heli, v = Math.max(0, H.v), depan = P.s - H.s, jd = Math.hypot(P.x - RI.x, P.z - RI.z), dikawal = this.kursi ? this.strobe || !!this.siren : heli ? jd < 190 : depan > 4 && depan < 190 && (this.strobe || !!this.siren);
+    let kk = 1e-4; for (const x of [0, 10, 22, 36, 52, 70]) kk = Math.max(kk, Math.abs(R.k[clamp(Math.round((H.s + x) / 2), 0, R.n - 1)])); let mau = Math.min((this.kerb ? 10.8 : { kota: 15.6, tol: 26, puncak: 12.8 }[this.id]) * (dikawal ? 1.08 : .9) * (this.gasS ?? 1), Math.sqrt(2.7 / kk) * clamp(this.gasS ?? 1, .5, 1.1)); if (this.ganti) mau = 0;
     /* the front eases off while somebody cuts in between, so the convoy stays one convoy */ let sela = 0; for (let i = 1; i < this.cars.length; i++) { const a = this.cars[i - 1], c = this.cars[i]; sela = Math.max(sela, a.s - a.L / 2 - c.s - c.L / 2); } if (sela > 20) mau *= clamp(1.1 - (sela - 20) / 75, .42, 1);
     for (const j of R.J) { const q = this.lights[j], dd = j - H.s - H.L / 2; if (dd < 4 || dd > 90 || q.hold) continue; /* nobody has closed it yet: creep up, or stop at the red light when there are no police at all */ mau = this.pol || this.B.length ? Math.min(mau, 5.5 + Math.max(0, dd - 24) * .24) : this.green(j) ? mau : Math.min(mau, Math.max(0, dd - 19) * .45); }
     /* they wait for an escort who has dropped back, and lose patience with one who races off */
@@ -35,7 +35,7 @@ Object.assign(K.Sim.prototype, {
 
   /* a junction closes as soon as the player gets there ahead of the convoy; otherwise the motorcycles or a police car see to it, but only at the last moment */
   simpangAi() { const R = this.R, F = this.F, P = this.P, last = this.cars.at(-1); for (const j of R.J) { const q = this.lights[j]; if ((q.hold || q.kirim) && !q.lepas && last.s - last.L / 2 > j + 15) { q.hold = false; q.t = 8; q.lepas = 1; for (const b of this.B) if (b.st === 'hold' && b.j === j) b.st = 'lead'; }
-      const dd = j - F.s; if (q.hold || q.lepas || this.over || dd < 6 || dd > 420) continue; if (this.heli ? Math.abs(P.s - j) < 42 && Math.abs(P.d) < 55 && P.alt < 90 : Math.abs(P.s - j) < 20 && Math.abs(P.d) < R.E + 12) { q.hold = true; q.kamu = 1; this.tips += .2; for (const c of this.cars) if (c.who) c.ang = Math.max(0, c.ang - 4); this.say('tutup'); continue; }
+      const dd = j - F.s; if (q.hold || q.lepas || this.over || dd < 6 || dd > 420) continue; if (this.kursi ? false : this.heli ? Math.abs(P.s - j) < 42 && Math.abs(P.d) < 55 && P.alt < 90 : Math.abs(P.s - j) < 20 && Math.abs(P.d) < R.E + 12) { q.hold = true; q.kamu = 1; this.tips += .2; for (const c of this.cars) if (c.who) c.ang = Math.max(0, c.ang - 4); this.say('tutup'); continue; }
       if (q.kirim || this.tunggu || dd < 8) continue; /* the motorcycles hold back while the player is on the way there */ const kejar = P.s > F.s + 10 && P.s < j && j - P.s < 170, c = dd < (kejar ? 62 : this.patOn > 0 ? 340 : 105) ? this.B.filter(b => b.st === 'lead' && b.s < j - 3).slice(0, 2) : []; if (c.length) { q.kirim = 1; c.forEach((b, i) => { b.st = 'hold'; b.j = j; b.q = i; }); if (this.patOn > 0) this.say('patGo'); } else if ((this.pol || this.B.length) && dd < 40) q.hold = true; } },
 
   /* ---------- jobs for the escort ---------- */

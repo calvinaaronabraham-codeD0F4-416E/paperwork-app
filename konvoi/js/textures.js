@@ -49,7 +49,7 @@ K.TOWERS = ['MENARA KHATULISTIWA', 'BANK NUSARAYA', 'GRAHA SAMUDRA', 'WISMA CEND
 const panel = (x, w, h, lines, { bg = '#0b6b3f', fg = '#fff' } = {}) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = fg; x.lineWidth = h * .025; x.beginPath(); x.roundRect(h * .035, h * .035, w - h * .07, h * .93, h * .07); x.stroke(); lines.forEach(([t, X, Y, px, a = 'center']) => text(x, t, X * w, Y * h, px * h, fg, { w: 600, a, max: w * .9 })); };
 const arrow = (x, X, Y, s, rot, col = '#fff') => { x.save(); x.translate(X, Y); x.rotate(rot); x.fillStyle = col; x.beginPath(); x.moveTo(0, -s); x.lineTo(s * .55, -s * .25); x.lineTo(s * .18, -s * .25); x.lineTo(s * .18, s); x.lineTo(-s * .18, s); x.lineTo(-s * .18, -s * .25); x.lineTo(-s * .55, -s * .25); x.fill(); x.restore(); };
 
-K.texSigns = () => { const S = sheet(2048, 3072), c = S.cell, r = K.rng(4);
+K.texSigns = () => { const S = sheet(2048, 4096), c = S.cell, r = K.rng(4);
   c('white', 16, 16, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); });
   K.SHOPS.forEach(([t, bg, fg], i) => c('shop' + i, 500, 92, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, bg); g.addColorStop(1, bg); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.14)'; x.fillRect(0, h * .84, w, h * .16); text(x, t, w / 2, h * .46, 54, fg, { max: w * .92 }); }));
   K.TOWERS.forEach((t, i) => c('tower' + i, 500, 66, (x, w, h) => { x.fillStyle = '#10151c'; x.fillRect(0, 0, w, h); text(x, t, w / 2, h / 2, 46, ['#fff', '#ffd45a', '#9fdcff'][i % 3], { max: w * .94 }); }));
@@ -72,6 +72,7 @@ K.texSigns = () => { const S = sheet(2048, 3072), c = S.cell, r = K.rng(4);
   c('sate', 400, 100, (x, w, h) => { x.fillStyle = '#f4f1e4'; x.fillRect(0, 0, w, h); text(x, 'SATE MARANGGI', w / 2, h / 2, 50, '#b3161b', { max: w * .9 }); });
   c('jagung', 400, 100, (x, w, h) => { x.fillStyle = '#ffd21f'; x.fillRect(0, 0, w, h); text(x, 'JAGUNG BAKAR', w / 2, h / 2, 50, '#1c5c2c', { max: w * .9 }); });
   c('atap', 128, 128, x => { x.fillStyle = '#9a4a30'; x.fillRect(0, 0, 128, 128); for (let j = 0; j < 8; j++) for (let i = -1; i < 9; i++) { x.fillStyle = `rgba(${r() < .5 ? '40,12,4' : '235,150,110'},${.1 + r() * .22})`; x.fillRect(i * 16 + (j % 2) * 8, j * 16, 15, 14); } });
+  /* a board for every place one can choose to go to */ for (const l of K.LOKASI) c('lok-' + l.id, 420, 170, (x, w, h) => { panel(x, w, h, []); arrow(x, 44, h / 2, 25, up); text(x, l.s, 82, h / 2, 50, '#fff', { w: 600, a: 'left', max: w - 100 }); });
   const t = fin(S.c, true, false); K.SIGN = S.map; return t; };
 
 /* Number plates and paintwork for vehicles. Texel "w" is plain white. */

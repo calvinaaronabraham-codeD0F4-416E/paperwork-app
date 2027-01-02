@@ -96,5 +96,6 @@ K.BENTUK['garda'] = org({ baju: mat('#c3161d', .7), celana: mat('#efece4', .8), 
 Object.assign(K.BENTUK, { bata, drum, karung, perancah, bearcat, menara, beton, ban, batu, tangki, sasaran, pecahan }); K.SENJ = SENJ; for (const w of K.SENJATA) { K.BENTUK['g-' + w.id] = () => { const vb = new VB(); SENJ[w.id](vb, 1); return vb.geo(); }; K.BENTUK['rak-' + w.id] = () => { const vb = new VB(); SENJ[w.id](vb, 0); return vb.geo(); }; }
 /* how many of a shape may stand in the picture at once */
 Object.assign(K.DIM, { menara: [1.3, 1.3, 1], beton: [.7, 2.3], ban: [1.4, 2], batu: [2.2, 3], bata: [.5, 2.4], drum: [.7, .7], karung: [.9, 1.8], perancah: [2, 2], sasaran: [.5, .7], pecahan: [.4, .4, 1], garda: [.6, .6] }); for (const w of K.SENJATA) K.DIM['g-' + w.id] = K.DIM['rak-' + w.id] = [.5, .1, 1];
+K.LAMBUNG = lambung; K.PRAJURIT = prajurit;
 K.BANYAK = { beton: 24, 'jahat-jongkok': 14, bata: 10, sasaran: 12, ban: 10, pecahan: 60, 'f1-bidik': 16, 'f1-siaga': 20, garda: 24 };
 }
