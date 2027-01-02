@@ -150,7 +150,7 @@ class Ribbon { constructor() { this.p = []; this.n = []; this.u = []; this.k = [
   quad(P, n, uv, k) { const q = this.p.length / 3; for (let i = 0; i < 4; i++) { this.p.push(...P[i]); this.n.push(...(Array.isArray(n[0]) ? n[i] : n)); this.u.push(...uv[i]); this.k.push(k); } this.i.push(q, q + 1, q + 2, q, q + 2, q + 3); }
   geo() { const T = window.THREE, g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2)); g.setAttribute('aK', new T.Float32BufferAttribute(this.k, 1)); g.setIndex(this.i); g.computeBoundingSphere(); return g; } }
 
-K.dunia = { Ribbon, treeGeo, tower, monas };
+K.dunia = { Ribbon, treeGeo, tower, monas, shell, plane, house, rumah };
 /* ---------- build the whole route, yielding progress ---------- */
 K.buildWorld = function* (R, from = 0, to = R.L) { const T = window.THREE, W = { group: new T.Group(), ground: [], chunks: [], solids: [], R, lights: [], crowd: [], parkir: [], air: [], s: 0 }, M = R.M, mat = K.mat, r = K.rng(2024), E = R.E, o = {};
   const trees = [0, 1, 2, 3].map(treeGeo), add = (geo, m, sh = true, rec = true) => { const q = new T.Mesh(geo, m); q.castShadow = sh; q.receiveShadow = rec; q.matrixAutoUpdate = false; return q; };
