@@ -26,6 +26,7 @@ K.initUniforms = () => { const T = window.THREE, U = K.U; U.uSunV.value = new T.
 
 const COMMON = `
 uniform float uTime, uWet, uNight, uWind, uHaze, uSlow; uniform vec3 uSunV, uSunFog, uSunW, uSunCol, uLampCol; uniform sampler2D tNoise;
+float gPijar = 0.;
 float h12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 `;
 /* Adds sun-coloured haze to three.js fog, then applies the caller's replacements. */
@@ -34,7 +35,7 @@ K.patch = (mat, { uniforms = {}, vHead = '', vBody = [], fHead = '', fBody = [],
     Object.assign(sh.uniforms, K.U, uniforms);
     const rep = (src, list) => { for (const [a, b] of list) { if (!src.includes(a)) console.warn('shader hook missing', a); src = src.replace(a, b); } return src; };
     sh.vertexShader = rep(COMMON + vHead + sh.vertexShader, vBody);
-    sh.fragmentShader = rep(COMMON + fHead + sh.fragmentShader, [...fBody, ['#include <fog_fragment>', `
+    sh.fragmentShader = rep(COMMON + fHead + sh.fragmentShader, [...fBody, /* how brightly this spot shines by itself, for the glow */ ['#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a += min(gPijar, 8.);'], ['#include <fog_fragment>', `
 #ifdef USE_FOG
   float fogFactor = 1. - exp(-fogDensity * vFogDepth);
   float sunAmt = pow(max(dot(normalize(-vViewPosition), uSunV), 0.), 6.);

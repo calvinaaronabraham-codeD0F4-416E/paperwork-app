@@ -12,9 +12,6 @@ function field(n, base, oct, seed, gain = .5) { const r = K.rng(seed), out = new
 const fin = (c, srgb, rep = true) => { const T = window.THREE, t = new T.CanvasTexture(c); if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = K.aniso || 4; return t; };
 const pixels = (n, fn) => { const [c, x] = cv(n), im = x.createImageData(n, n); for (let i = 0; i < n * n; i++) { const p = fn(i, i % n, i / n | 0); im.data[i * 4] = p[0]; im.data[i * 4 + 1] = p[1]; im.data[i * 4 + 2] = p[2]; im.data[i * 4 + 3] = p[3] ?? 255; } x.putImageData(im, 0, 0); return [c, x]; };
 
-/* R, G: soft noise. B: fine noise. A is unused because canvas premultiplies it. */
-K.texNoise = () => { const n = 256, a = field(n, 4, 5, 1), b = field(n, 4, 5, 2), c = field(n, 32, 3, 3), st = (v, lo, hi) => K.clamp((v - lo) / (hi - lo)) * 255; return fin(pixels(n, i => [st(a[i], .22, .78), st(b[i], .22, .78), st(c[i], .15, .85)])[0], false); };
-
 /* Ground textures keep colour in RGB. The height used for bumps is the brightness. */
 K.texAsphalt = () => { const n = 1024, f = field(n, 128, 3, 11, .8), g = field(n, 6, 4, 12), r = K.rng(5), [c, x] = pixels(n, i => { const v = 92 + (f[i] - .5) * 95 + (g[i] - .5) * 46; return [v, v * .992, v * .975]; });
   for (let i = 0; i < 2600; i++) { const v = r() < .5 ? 60 + r() * 30 : 140 + r() * 60; x.fillStyle = `rgba(${v},${v},${v * .97},.5)`; x.fillRect(r() * n, r() * n, 1 + r() * 2, 1 + r() * 2); }
