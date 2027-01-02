@@ -60,5 +60,5 @@ K.lengkapi(K.UI, {
 /* a saved choice, checked */
 K.cekRute = d => { const f = { ...K.RUTE0 }; if (!d || typeof d !== 'object') return f; const ada = id => K.LOKASI.some(l => l.id === id); if (ada(d.dari)) f.dari = d.dari; if (ada(d.ke)) f.ke = d.ke; if (f.dari === f.ke) f.ke = f.dari === 'halim' ? 'istana' : 'halim'; if (K.WAKTU.some(w => w[0] === d.t)) f.t = d.t; f.h = d.h ? 1 : 0; for (const [k, n] of [['j', 2], ['s', 3]]) if (Number.isInteger(d[k])) f[k] = clamp(d[k], 0, n); return f; };
 /* the level that is loaded: one of the twelve, or the route the player has put together */
-Object.defineProperty(K.Game.prototype, 'lvl', { get() { const V = this.save; return V.mode === 'rute' ? K.tugasBebas(V.rute) : V.mode === 'tur' && K.turLevel ? K.turLevel(V) : K.LEVELS[V.at]; } });
+Object.defineProperty(K.Game.prototype, 'lvl', { get() { const V = this.save; return V.mode === 'rute' ? K.tugasBebas(V.rute) : V.mode === 'tur' && K.turLevel ? K.turLevel(V) : V.mode === 'negara' && K.negLevel ? K.negLevel(V) : K.LEVELS[V.at]; } });
 }

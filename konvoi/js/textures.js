@@ -97,5 +97,6 @@ K.texFleet = () => { const S = sheet(1024, 1280), c = S.cell, r = K.rng(99);
   c('polisi', 300, 64, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'POLISI', w / 2, h / 2, 58, '#12306e', { max: w * .94 }); });
   c('rihel', 400, 44, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'REPUBLIK INDONESIA', w / 2, h / 2, 36, '#1a1a1c', { max: w * .96 }); });
   for (const [n, t, fg] of [['tniad', 'TNI AD', '#1b1e17'], ['tniau', 'TNI AU', '#1d2321'], ['force1', 'FORCE 1', '#e8ebe6'], ['pasus', 'PASUKAN KHUSUS', '#e8ebe6']]) c(n, n === 'pasus' ? 340 : 200, 52, (x, w, h) => { x.fillStyle = fg[1] === 'e' ? '#1d2022' : '#a9ada2'; x.fillRect(0, 0, w, h); text(x, t, w / 2, h / 2, 42, fg, { max: w * .92 }); });
+  c('ripes', 980, 70, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'REPUBLIK INDONESIA', w / 2, h / 2, 64, '#16171a', { max: w * .97 }); });
   const t = fin(S.c, true, false); K.FLEETUV = S.map; return t; };
 }

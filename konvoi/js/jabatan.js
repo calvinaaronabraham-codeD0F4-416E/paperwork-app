@@ -1,7 +1,7 @@
 'use strict';
 /* Positions the player can buy, from driver to the President. The three highest ones sit in RI 1 and give orders instead of driving. */
 {
-const K = window.K, rp = v => 'Rp ' + (Math.round(v * 10) / 10).toLocaleString('id-ID') + ' jt';
+const K = window.K, rp = K.rp = v => Math.abs(v) >= 1000 ? 'Rp ' + (Math.round(v) / 1000).toLocaleString('id-ID', { maximumFractionDigits: 3 }) + ' M' : 'Rp ' + (Math.round(v * 10) / 10).toLocaleString('id-ID') + ' jt';
 /* h price in millions; kursi: rides in RI 1; ad and au: how often the army and the air force come when called; pay: what a trip is worth; muka: the face on the card */
 K.JABATAN = [
   { id: 'sopir', n: 'Sopir Istana', h: 0, ad: 1, au: 1, pay: 1, t: 'Setir kendaraan apa saja di rombongan.', muka: { face: { w: 1, skin: '#a9744d', hair: 'peci', hc: '#15120f', top: 'batik', bc: '#5a3a20', mou: 0, age: 1 } } },
@@ -12,8 +12,8 @@ K.JABATAN = [
   { id: 'presiden', n: 'Presiden', h: 150, kursi: 1, ad: 4, au: 4, pay: 2, t: 'Jabatan tertinggi. Kamu yang menentukan sirene boleh bunyi atau tidak, mengomeli sopir yang ngebut, dan memecat yang lelet.', muka: null }];
 K.jab = V => K.JABATAN.find(j => j.id === V.jabatan) || K.JABATAN[0];
 /* the money everybody starts with, once, also for a game that was saved earlier */
-K.MODAL = 400;
-K.cekJabatan = (o, d) => { const ada = id => K.JABATAN.some(j => j.id === id); o.punya = ['sopir', ...(Array.isArray(d.punya) ? d.punya : []).filter(id => id !== 'sopir' && ada(id))].filter((x, i, l) => l.indexOf(x) === i); o.jabatan = o.punya.includes(d.jabatan) ? d.jabatan : 'sopir'; if (!d.modal) o.cash = Math.max(o.cash, K.MODAL); o.modal = 1; o.mode = ['level', 'rute', 'tur'].includes(d.mode) ? d.mode : 'level'; o.rute = K.cekRute(d.rute); o.tur = Number.isInteger(d.tur) ? Math.max(0, Math.min(5, d.tur)) : 0; o.turKe = ['monas', 'istora', 'tmii'].includes(d.turKe) ? d.turKe : 'monas'; o.pidato = Number.isInteger(d.pidato) ? Math.max(0, Math.min(3, d.pidato)) : 0; o.omel = { ngomel: d.omel?.ngomel | 0, pecat: d.omel?.pecat | 0 }; K.pasJabatan(o); };
+K.MODAL = 4000; /* Rp 4 M; once more for who got the 400 million of an earlier version */
+K.cekJabatan = (o, d) => { const ada = id => K.JABATAN.some(j => j.id === id); o.punya = ['sopir', ...(Array.isArray(d.punya) ? d.punya : []).filter(id => id !== 'sopir' && ada(id))].filter((x, i, l) => l.indexOf(x) === i); o.jabatan = o.punya.includes(d.jabatan) ? d.jabatan : 'sopir'; if (!(d.modal >= 2)) o.cash = Math.max(o.cash, K.MODAL); o.modal = 2; K.cekNeg(o, d); o.mode = ['level', 'rute', 'tur', 'negara'].includes(d.mode) ? d.mode : 'level'; o.rute = K.cekRute(d.rute); o.tur = Number.isInteger(d.tur) ? Math.max(0, Math.min(5, d.tur)) : 0; o.turKe = ['monas', 'istora', 'tmii'].includes(d.turKe) ? d.turKe : 'monas'; o.pidato = Number.isInteger(d.pidato) ? Math.max(0, Math.min(3, d.pidato)) : 0; o.omel = { ngomel: d.omel?.ngomel | 0, pecat: d.omel?.pecat | 0 }; K.pasJabatan(o); };
 /* whoever sits in RI 1 does not drive, and the other way round */
 K.pasJabatan = V => { const k = !!K.jab(V).kursi; if (k && V.peran.j !== 'kursi') V.peran = { j: 'kursi', i: 0 }; else if (!k && V.peran.j === 'kursi') V.peran = { j: 'mobil', i: 0 }; };
 
