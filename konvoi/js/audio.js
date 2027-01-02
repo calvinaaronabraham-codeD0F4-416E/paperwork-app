@@ -4,6 +4,12 @@
 {
 const K = window.K, { clamp, damp, lerp } = K, TAU = 6.283185;
 
+/* ---------- a helicopter: the thump of the blades, duller and softer with distance ---------- */
+class Rotor {
+  constructor(snd, id, out) { this.s = snd; this.id = id; const c = snd.c, b = this.b = c.createBufferSource(); this.f = snd.filt('lowpass', 6000, .4); this.g = snd.gain(0); b.buffer = snd.loops['heli' + id] || (snd.loops['heli' + id] = snd.make(K.nadaHeli(id), 24000)); b.loop = true; b.connect(this.f); this.f.connect(this.g); this.g.connect(out); b.start(); }
+  main(vol, jauh, beban, pitch = 1) { const s = this.s; s.set(this.g.gain, vol / (1 + (jauh / 34) ** 1.5), .09); s.set(this.f.frequency, clamp(7500 / (1 + jauh / 45), 420, 7500), .1); s.set(this.b.playbackRate, K.BALING[this.id][0] / 20 * (1 + beban * .035) * pitch, .12); }
+  stop() { const s = this.s, n = [this.b, this.f, this.g]; s.set(this.g.gain, 0, .05); setTimeout(() => { this.b.stop(); n.forEach(q => q.disconnect()); }, 320); } }
+
 /* ---------- one engine, ready to run at any speed ---------- */
 class Mesin {
   constructor(snd, id, out) { this.s = snd; this.id = id; this.p = K.MESIN[id] || K.MESIN.avanza; this.rpm = this.p.idle || 0; this.g = 0; this.sh = 0; this.on = this.p.ev || this.p.hyb ? 0 : 1; this.onT = 0; this.load = 0; const c = snd.c, p = this.p, N = this.nodes = [], keep = n => { N.push(n); return n; };
@@ -93,23 +99,25 @@ K.Sound = class {
 
   /* ---------- listening in the garage ---------- */
   coba(id) { this.pv = { id, t: 0, v: 0 }; }
+  rotor(id) { if (this.ro?.id !== id) { this.ro?.stop(); this.ro = id ? new Rotor(this, id, this.ef) : null; } return this.ro; }
   async cobaSirene(k) { await this.siap; if (k === 'tot') { this.ps = null; this.tot(); } else { this.ps = { k, t: k === 'wiu' ? 5 : 2.4 }; this.sk = undefined; } }
   mobil(id) { if (this.me?.id !== id) { this.me?.stop(); this.me = id ? new Mesin(this, id, this.ef) : null; } return this.me; }
 
   /* ---------- every frame ---------- */
   update(S, st, paused) { if (!this.ok) return; const go = st !== 'menu' && !paused, P = S?.P, t = this.c.currentTime, dt = clamp(t - this.now, 0, .1); this.now = t;
     if (!go || !P) { if (this.ps && !paused) { this.ps.t -= dt; this.bunyi(this.ps.k); this.set(this.sg.gain, this.ps.t > .1 ? .42 : 0, .02); if (this.ps.t < 0) this.ps = null; } else { this.set(this.sg.gain, 0, .05); this.bunyi(null); }
-      const q = this.pv; if (q && !paused) { q.t += dt; const gas = q.t < .8 ? 0 : q.t < 2.6 ? 1 : 0, ev = K.MESIN[q.id]?.ev || K.MESIN[q.id]?.hyb; q.v = clamp(q.v + (gas ? 7 : q.t > 2.6 ? -9 : 0) * dt, 0, 30); this.mobil(q.id).main(q.v, gas, clamp((4.4 - q.t) / .6) * .62, dt); if (q.t > 4.4) this.pv = null; } else this.mobil(null);
+      const q = this.pv; if (q && !paused && K.BALING[q.id]) { q.t += dt; this.mobil(null); this.rotor(q.id).main(.6 * clamp(q.t * 2) * clamp((3.4 - q.t) * 1.6), 6, 0, lerp(.55, 1, clamp(q.t / 1.2))); if (q.t > 3.5) this.pv = null; } else if (q && !paused) { this.rotor(null); q.t += dt; const gas = q.t < .8 ? 0 : q.t < 2.6 ? 1 : 0, ev = K.MESIN[q.id]?.ev || K.MESIN[q.id]?.hyb; q.v = clamp(q.v + (gas ? 7 : q.t > 2.6 ? -9 : 0) * dt, 0, 30); this.mobil(q.id).main(q.v, gas, clamp((4.4 - q.t) / .6) * .62, dt); if (q.t > 4.4) this.pv = null; } else { this.mobil(null); this.rotor(null); }
       for (const g of [this.hg, this.rg, this.ag, this.kg, this.ot.g, this.om.g, this.oa.g]) this.set(g.gain, 0, .1); this.set(this.wg.gain, S?.wet && !paused ? .05 : 0, .3); this.set(this.mg.gain, paused ? 0 : .026, .3); this.set(this.bus.gain, paused ? 0 : 1, .05); return; }
     this.pv = this.ps = null; const v = Math.abs(P.v), dead = S.over && (S.over.why === 'air' || S.over.why === 'rusak'), talk = t < (this.talk || 0), gas = S.over ? 0 : P.gas || 0;
     /* inside the car the street is duller and the engine closer */
     this.set(this.sf.frequency, this.dalam ? 1900 : 9000, .1); this.set(this.ef.frequency, this.dalam ? 1500 : 9000, .1); this.set(this.bus.gain, talk ? .62 : 1, .07);
-    this.mobil(P.car.id).main(v, gas, dead ? 0 : .5, dt, 1, P.brake); this.set(this.rg.gain, P.air ? 0 : clamp(v / 34) * .3); this.set(this.rf.frequency, 260 + v * 16, .1); this.set(this.ag.gain, clamp((v - 9) / 40) ** 1.5 * .22, .1); this.set(this.kg.gain, P.skid && !S.over ? .42 : 0, .04); this.set(this.wg.gain, S.wet ? .11 : 0, .3); this.set(this.mg.gain, .03 + S.pub * .0011, .3);
+    const U = S.heli ? P : S.U, tinggi = S.heli ? P.alt : 0; if (U) { const j = S.heli ? (this.dalam ? 5 : 12) : Math.hypot(U.s - P.s, U.d - P.d, U.y - P.y); this.rotor(U.car.id).main(S.heli ? (U.mati ? 0 : this.dalam ? .7 : .52) : .5, j, S.heli ? clamp(Math.abs(P.vy || 0) / 8) + gas * .5 : 0, S.heli && dead ? .7 : 1); } else this.rotor(null);
+    if (S.heli) { this.mobil(null); this.set(this.sf.frequency, (this.dalam ? 1500 : 9000) / (1 + tinggi / 70), .1); } else this.mobil(P.car.id).main(v, gas, dead ? 0 : .5, dt, 1, P.brake); this.set(this.rg.gain, P.air || S.heli ? 0 : clamp(v / 34) * .3); this.set(this.rf.frequency, 260 + v * 16, .1); this.set(this.ag.gain, clamp((v - 9) / 40) ** 1.5 * .22, .1); this.set(this.kg.gain, P.skid && !S.over ? .42 : 0, .04); this.set(this.wg.gain, S.wet ? .11 : 0, .3); this.set(this.mg.gain, .03 + S.pub * .0011, .3);
     if (!S.over && (this.htT -= dt) < 0 && !talk) { this.htT = 18 + Math.random() * 26; if (S.req?.k !== 'quiet') this.obrol(); } if (talk) this.htT = Math.max(this.htT, 5);
     /* the siren box goes quiet while it says "tot tot" */
     this.bunyi(S.siren && !S.over ? S.siren : null); this.set(this.sg.gain, S.horn > 0 ? 0 : talk ? .24 : .42, S.horn > 0 ? .006 : .05); this.set(this.hg.gain, S.klak > 0 && S.horn <= 0 && !S.over ? .2 : 0, .012);
     const hk = P.car.id === 'bus' ? [311, 370] : P.car.cls > 3 ? [392, 494] : [418, 499]; if (hk[0] !== this.hk) { this.hk = hk[0]; this.hf.forEach((f, i) => f.setValueAtTime(hk[i], t)); }
-    const near = (o, e, s, d, ev, far) => { const ds = s - P.s, dd = d - P.d, r = Math.hypot(ds, dd); this.set(o.g.gain, far / (1 + (r / 7) ** 1.6), .08); if (o.p) this.set(o.p, clamp(dd / (4 + Math.abs(ds) * .6), -.9, .9), .08); return 1 - (ev - P.v) * Math.sign(ds) / 340; };
+    const near = (o, e, s, d, ev, far) => { const ds = s - P.s, dd = d - P.d, r = Math.hypot(ds, dd, tinggi); this.set(o.g.gain, far / (1 + (r / 7) ** 1.6), .08); if (o.p) this.set(o.p, clamp(dd / (4 + Math.abs(ds) * .6), -.9, .9), .08); return 1 - (ev - P.v) * Math.sign(ds) / 340; };
     const b = S.B?.reduce((a, q) => !a || Math.abs(q.s - P.s) < Math.abs(a.s - P.s) ? q : a, null); if (b) this.mo.main(b.v, clamp((b.v - (b.v0 || 0)) / Math.max(dt, .004) * .4 + .2), 1, dt, near(this.ot, this.mo, b.s, b.d, b.v, .3)), b.v0 = b.v; else this.set(this.ot.g.gain, 0);
     let m = null, mr = 26; for (const q of S.T || []) if (q.two) { const r = Math.abs(q.s - P.s) + Math.abs(q.d - P.d); if (r < mr && Math.abs(q.v) > .5) { mr = r; m = q; } } if (m) this.ma.main(Math.abs(m.v), .5, 1, dt, near(this.om, this.ma, m.s, m.d, m.v * m.dir, .2)); else this.set(this.om.g.gain, 0, .2);
     const a = S.amb; if (a && !S.over) { if (!this.as) { const s = this.as = this.c.createBufferSource(); s.buffer = this.sirene('ninu', .92, .9); s.loop = true; s.connect(this.oa.g); s.start(); } this.set(this.as.playbackRate, near(this.oa, null, a.s, a.d, a.v * (a.dir || 1), .8), .1); } else if (this.as) { this.set(this.oa.g.gain, 0, .1); const s = this.as; this.as = null; setTimeout(() => s.stop(), 500); } } };

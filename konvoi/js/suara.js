@@ -48,7 +48,29 @@ window.K.VO = {
   susul: [117.192, 2.671, "Komandan, pengawal kita tertinggal. Pelan dulu."],
   toa10: [119.983, 2.563, "Beri jalan! Bapak Presiden mau lewat!"],
   tunggu: [122.666, 3.159, "Komandan tertinggal. Kami berhenti dulu, kami tunggu."],
-  rapat: [125.945, 2.477, "Komandan sudah rapat. Rombongan lanjut!"]
+  rapat: [125.945, 2.477, "Komandan sudah rapat. Rombongan lanjut!"],
+  tungguH: [128.541, 3.291, "Helikopter terlalu jauh. Rombongan menunggu di bawah."],
+  jauh1: [131.952, 3.765, "Komandan terlalu jauh di depan. Jangan tinggalkan rombongan!"],
+  tutup1: [135.837, 2.829, "Simpang sudah ditutup. Rombongan aman lewat!"],
+  tutup2: [138.787, 3.661, "86! Simpang aman, RI 1 silakan lewat."],
+  tepi: [142.568, 3.251, "Sudah terlalu jauh, Komandan. Kembali ke rombongan."],
+  gedung: [145.939, 2.726, "Awas, Komandan! Baling-balingnya kena!"],
+  angin: [148.785, 4.076, "Terlalu rendah, Komandan! Warga kena angin baling-baling."],
+  ri: [152.981, 2.624, "Hati-hati, Komandan! Itu mobil Presiden!"],
+  tg_buka: [155.726, 3.155, "Komandan, buka jalan di depan. Nyalakan sirene!"],
+  tg_belakang: [159.001, 2.549, "Komandan, jaga belakang rombongan sebentar."],
+  tg_samping: [161.67, 2.193, "Komandan, merapat ke samping RI 1."],
+  tg_simpang: [163.983, 2.853, "Ada simpang di depan. Tolong ditutup, Komandan!"],
+  tg_atas: [166.955, 2.342, "Helikopter, terbang tepat di atas RI 1."],
+  tg_pantau: [169.417, 2.428, "Helikopter, pantau jalan di depan rombongan."],
+  tg_rendah: [171.966, 3.368, "Helikopter, turun sedikit. Temani rombongan dari dekat."],
+  tg_tinggi: [175.453, 3.105, "Helikopter, naik dulu. Lihat kemacetan dari atas."],
+  tgOk1: [178.678, 1.978, "Bagus, Komandan! Terima kasih."],
+  tgOk2: [180.777, 3.155, "Siap, 86! Kerja bagus, Komandan."],
+  tgNo: [184.052, 2.849, "Belum sempat, ya, Komandan. Lanjut saja dulu."],
+  haloH: [187.021, 3.52, "Helikopter sudah di udara. Rombongan RI 1 berangkat!"],
+  airP: [190.661, 3.287, "Waduh! Komandan masuk air! Kirim bantuan!"],
+  derekM: [194.068, 3.064, "Motor sudah diangkat ke jalan. Lanjut, Komandan."]
 };
 /* siren box and radio beep, cut from recordings the player supplied: where each one starts and ends in suara/sirene.mp3. All but "tot" and "klik" loop without a seam. */
 window.K.REK = {wuk: [0.11, 3.4814], wiu: [3.6514, 8.5951], yelp: [8.7651, 10.155], tet: [10.325, 12.3154], tot: [12.4254, 12.9704], klik: [13.0204, 13.2954]};
@@ -56,21 +78,22 @@ window.K.REK = {wuk: [0.11, 3.4814], wiu: [3.6514, 8.5951], yelp: [8.7651, 10.15
 window.K.HT = [[0.05, 2.503], [2.633, 9.34], [12.053, 4.386], [16.519, 6.887], [23.486, 8.464], [32.03, 2.103], [34.212, 1.966], [36.258, 4.019], [40.357, 1.422], [41.859, 2.99]];
 /* people who complain, all computer voices: where each line starts in suara/warga.mp3 and how long it lasts. Passengers: the reason and number from SAY and SAY_RI in ui.js, then p (man), w (woman) or r (the President). Other drivers start with "o_" and their words are in K.OMEL: [man or woman, text]. */
 window.K.VW = {
-  rem0p: [0.1, 2.503], rem0w: [2.723, 2.455], rem1p: [5.298, 1.654], rem1w: [7.072, 1.759], rem2p: [8.951, 1.248],
-  rem2w: [10.319, 1.435], belok0p: [11.874, 2.561], belok0w: [14.555, 2.375], belok1p: [17.05, 2.231], belok1w: [19.401, 2.158],
-  belok2p: [21.679, 1.43], belok2w: [23.229, 1.295], tabrak0p: [24.644, 0.783], tabrak0w: [25.547, 0.696], tabrak1p: [26.363, 1.345],
-  tabrak1w: [27.828, 1.291], tabrak2p: [29.239, 0.977], tabrak2w: [30.336, 0.845], macet0p: [31.301, 1.892], macet0w: [33.313, 1.798],
-  macet1p: [35.23, 1.374], macet1w: [36.724, 1.351], macet2p: [38.196, 1.637], macet2w: [39.952, 1.399], telat0p: [41.471, 2.07],
-  telat0w: [43.661, 1.941], telat1p: [45.721, 1.532], telat1w: [47.373, 1.606], berisik0p: [49.099, 1.811], berisik0w: [51.029, 1.776],
-  berisik1p: [52.925, 1.168], berisik1w: [54.213, 1.126], warga0p: [55.459, 2.279], warga0w: [57.858, 2.362], warga1p: [60.34, 1.712],
-  warga1w: [62.172, 1.773], hilang0p: [64.065, 1.355], hilang0w: [65.541, 1.591], sepi0p: [67.252, 1.788], sepi0w: [69.16, 1.704],
-  sepi1p: [70.984, 1.576], sepi1w: [72.68, 1.665], rem0r: [74.465, 1.471], rem1r: [76.056, 1.705], belok0r: [77.881, 1.918],
-  belok1r: [79.918, 2.877], tabrak0r: [82.915, 1.548], tabrak1r: [84.583, 1.892], macet0r: [86.595, 1.31], macet1r: [88.025, 1.444],
-  telat0r: [89.59, 2.965], telat1r: [92.674, 2.027], berisik0r: [94.821, 1.955], warga0r: [96.896, 2.776], warga1r: [99.792, 2.518],
-  o_tabrak0: [102.43, 1.885], o_tabrak1: [104.436, 1.793], o_tabrak2: [106.348, 2.494], o_tabrak3: [108.963, 1.237], o_tabrak4: [110.319, 1.124],
-  o_klakson0: [111.563, 1.872], o_klakson1: [113.555, 2.418], o_toa0: [116.093, 2.013], o_toa1: [118.226, 2.006], o_toa2: [120.353, 1.327],
-  o_toa3: [121.799, 1.796], o_sirene0: [123.715, 2.737], o_sirene1: [126.572, 1.563], o_sirene2: [128.255, 1.661], o_sirene3: [130.036, 2.408],
-  o_sirene4: [132.564, 1.549]
+  jauh0p: [0.1, 1.779], jauh0w: [1.999, 1.556], jauh1p: [3.675, 1.387], jauh1w: [5.183, 1.402], rem0p: [6.705, 2.503],
+  rem0w: [9.328, 2.455], rem1p: [11.903, 1.654], rem1w: [13.677, 1.759], rem2p: [15.556, 1.248], rem2w: [16.924, 1.435],
+  belok0p: [18.478, 2.561], belok0w: [21.16, 2.375], belok1p: [23.655, 2.231], belok1w: [26.006, 2.158], belok2p: [28.284, 1.43],
+  belok2w: [29.834, 1.295], tabrak0p: [31.249, 0.783], tabrak0w: [32.152, 0.696], tabrak1p: [32.967, 1.345], tabrak1w: [34.433, 1.291],
+  tabrak2p: [35.844, 0.977], tabrak2w: [36.941, 0.845], macet0p: [37.906, 1.892], macet0w: [39.918, 1.798], macet1p: [41.835, 1.374],
+  macet1w: [43.329, 1.351], macet2p: [44.801, 1.637], macet2w: [46.557, 1.399], telat0p: [48.076, 2.07], telat0w: [50.266, 1.941],
+  telat1p: [52.326, 1.532], telat1w: [53.978, 1.606], berisik0p: [55.704, 1.811], berisik0w: [57.634, 1.776], berisik1p: [59.53, 1.168],
+  berisik1w: [60.818, 1.126], warga0p: [62.064, 2.279], warga0w: [64.463, 2.362], warga1p: [66.945, 1.712], warga1w: [68.777, 1.773],
+  hilang0p: [70.67, 1.355], hilang0w: [72.145, 1.591], sepi0p: [73.857, 1.788], sepi0w: [75.764, 1.704], sepi1p: [77.589, 1.576],
+  sepi1w: [79.285, 1.665], jauh0r: [81.07, 1.186], rem0r: [82.376, 1.471], rem1r: [83.967, 1.705], belok0r: [85.792, 1.918],
+  belok1r: [87.83, 2.877], tabrak0r: [90.827, 1.548], tabrak1r: [92.494, 1.892], macet0r: [94.507, 1.31], macet1r: [95.937, 1.444],
+  telat0r: [97.501, 2.965], telat1r: [100.586, 2.027], berisik0r: [102.732, 1.955], warga0r: [104.807, 2.776], warga1r: [107.704, 2.518],
+  o_tabrak0: [110.342, 1.885], o_tabrak1: [112.347, 1.793], o_tabrak2: [114.26, 2.494], o_tabrak3: [116.874, 1.237], o_tabrak4: [118.23, 1.124],
+  o_klakson0: [119.475, 1.872], o_klakson1: [121.466, 2.418], o_toa0: [124.004, 2.013], o_toa1: [126.138, 2.006], o_toa2: [128.264, 1.327],
+  o_toa3: [129.71, 1.796], o_sirene0: [131.627, 2.737], o_sirene1: [134.483, 1.563], o_sirene2: [136.166, 1.661], o_sirene3: [137.947, 2.408],
+  o_sirene4: [140.475, 1.549]
 };
 window.K.OMEL = {
   tabrak: [['p', "Woi! Mobil saya penyok, nih!"], ['w', "Hei! Matanya dipakai, dong!"], ['p', "Ganti rugi! Cicilannya belum lunas ini!"], ['w', "Aduh, mobil suami saya!"], ['p', "Bisa nyetir nggak, sih?!"]],

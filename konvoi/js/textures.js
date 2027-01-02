@@ -93,5 +93,7 @@ K.texFleet = () => { const S = sheet(1024), c = S.cell, r = K.rng(99);
   c('grille', 200, 80, (x, w, h) => { x.fillStyle = '#0b0c0e'; x.fillRect(0, 0, w, h); x.fillStyle = '#6f757c'; for (let j = 0; j < 6; j++) x.fillRect(0, j * 14 + 4, w, 4); });
   c('mesh', 100, 60, (x, w, h) => { x.fillStyle = '#08090a'; x.fillRect(0, 0, w, h); x.fillStyle = '#26292d'; for (let j = 0; j < 10; j++) for (let i = 0; i < 17; i++) x.fillRect(i * 6 + (j % 2) * 3, j * 6, 3, 3); });
   c('pasp', 250, 56, (x, w, h) => { x.fillStyle = '#15171a'; x.fillRect(0, 0, w, h); text(x, 'PASPAMPRES', w / 2, h / 2, 42, '#e9ebee', { max: w * .92 }); });
+  c('polisi', 300, 64, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'POLISI', w / 2, h / 2, 58, '#12306e', { max: w * .94 }); });
+  c('rihel', 400, 44, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); text(x, 'REPUBLIK INDONESIA', w / 2, h / 2, 36, '#1a1a1c', { max: w * .96 }); });
   const t = fin(S.c, true, false); K.FLEETUV = S.map; return t; };
 }
