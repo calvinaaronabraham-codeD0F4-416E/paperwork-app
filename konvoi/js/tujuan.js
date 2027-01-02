@@ -98,6 +98,7 @@ K.terangDalam = (G, I, dalam, N) => { const V = G.V, c = V.camera.position; if (
 K.Sound.prototype.sorak = function (k = 1) { if (!this.ok) return; for (let i = 0; i < 5; i++) setTimeout(() => { this.burst('bandpass', 700 + Math.random() * 500, 1300 + Math.random() * 500, 1.5 + Math.random(), .2 * k); }, i * 170); for (let i = 0; i < 16; i++) setTimeout(() => this.burst('bandpass', 1900 + Math.random() * 900, 1500, .05, .12 * k), 250 + Math.random() * 1900); };
 Object.assign(K.TEKS, { tiba_pres: 'Presiden sudah tiba di tempat. Terima kasih, semua tim.', tiba_kamu: 'Selamat datang, Bapak Presiden. Semua sudah siap.' });
 
+K.Tiba = Tiba;
 K.lengkapi(K.Game, {
   /* from the road to the door */
   async tiba() { if (this.st !== 'drive') return; this.st = 'load'; document.body.classList.add('gelap', 'adegan'); document.body.classList.remove('siaga', 'jaga'); this.snd.diam(); await new Promise(r => setTimeout(r, 420)); const I = this.ist = new Tiba(this); I.langit(); this.W.group.visible = false; this.P.n = 0; this.puing = []; this.ui.sub = []; this.ui.cur = null; $('say').hidden = true; /* draw the far and the near once in the dark, so nothing stutters */ I.pres.st = 'jalan'; I.t = 9; I.tik(0); I.pres.st = 'dalam'; I.t = 0; I.tik(0); $('lewati').hidden = false; await new Promise(r => setTimeout(r, 30)); this.st = 'istana'; this.acc = 0; document.body.classList.remove('gelap'); },
